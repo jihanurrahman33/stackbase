@@ -27,8 +27,8 @@ export async function submit(form: FormData, run: () => Promise<string | void>):
     return { ok: true, message: message ?? undefined };
   } catch (error) {
     if (!(error instanceof ApiError)) throw error;
-    // An unauthorized answer on a signed-in form means the session ended.
-    if (error.status === 401 && !error.message.includes("incorrect")) redirect("/login?expired=1");
+    // "unauthorized" means the session ended; a wrong password has its own code.
+    if (error.code === "unauthorized") redirect("/login?expired=1");
     return { ok: false, message: error.message, fields: error.fields, values: echo(form) };
   }
 }

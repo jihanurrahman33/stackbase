@@ -11,7 +11,10 @@ export const metadata: Metadata = { title: "Collections" };
 async function All() {
   const collections = await getCollections();
   return collections.length ? (
-    <CollectionList collections={collections} />
+    <>
+      <h2 className="sr-only">Your collections</h2>
+      <CollectionList collections={collections} />
+    </>
   ) : (
     <EmptyState title="No collections yet">Create one below, then add items to it from their page.</EmptyState>
   );

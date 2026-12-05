@@ -83,12 +83,19 @@ go run ./cmd/seed -email you@example.com
 
 The flow is complete; it only needs a provider. Create a [Resend](https://resend.com) API key, verify a sending domain, set `RESEND_API_KEY` and `MAIL_FROM` in Vercel, and redeploy. Until then the request succeeds but nothing is sent, and the server logs an error. To use another provider, implement `domain.Mailer` in `internal/mail`.
 
+## Known limits
+
+- `route.go` is experimental (see above).
+- Sign-in attempts are limited per email address, so someone can temporarily lock another person out; registration has a global hourly cap that a script could exhaust. Both need trustworthy client addresses to improve.
+- Email addresses are not verified.
+- There is no Content-Security-Policy yet (the theme script is inline).
+
 ## Quality
 
 ```bash
 pnpm lint && pnpm typecheck
 pnpm test:go          # set TEST_DATABASE_URL to include the API integration test
-pnpm build && pnpm test:e2e
+pnpm build && pnpm test:e2e   # includes an automated accessibility pass
 ```
 
 ## Deployment

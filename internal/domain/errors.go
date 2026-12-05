@@ -14,6 +14,8 @@ const (
 	CodeConflict     Code = "conflict"
 	CodeRateLimited  Code = "rate_limited"
 	CodeForbidden    Code = "forbidden"
+	// CodeBadCredentials is a rejected sign-in, as opposed to a missing session.
+	CodeBadCredentials Code = "invalid_credentials"
 )
 
 // Error is a failure that is safe to show to the person using the product.

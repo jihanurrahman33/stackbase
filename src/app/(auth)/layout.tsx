@@ -12,9 +12,9 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <p className="hidden text-[#dfe3ff] lg:block">Snippets, bookmarks and notes in one private library.</p>
       </aside>
       <div className="flex flex-col p-6">
-        <div className="self-end">
+        <header className="self-end">
           <ThemeToggle />
-        </div>
+        </header>
         <main className="m-auto w-full max-w-sm py-10">{children}</main>
       </div>
     </div>

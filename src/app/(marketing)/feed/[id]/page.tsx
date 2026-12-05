@@ -12,7 +12,10 @@ import { ForkCredit } from "@/features/sharing/fork-credit";
 import { getPublicResource } from "@/lib/api/queries";
 import { formatDate, plural } from "@/lib/format";
 
-export const metadata: Metadata = { title: "Shared item" };
+export async function generateMetadata({ params }: PageProps<"/feed/[id]">): Promise<Metadata> {
+  const { title, description } = await getPublicResource((await params).id);
+  return { title, description: description || undefined };
+}
 
 async function Shared({ params }: Pick<PageProps<"/feed/[id]">, "params">) {
   const resource = await getPublicResource((await params).id);

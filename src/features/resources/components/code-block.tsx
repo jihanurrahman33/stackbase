@@ -4,7 +4,7 @@ import { CopyButton } from "@/components/ui/copy-button";
 /** Highlighted on the server: no highlighter is shipped to the browser. */
 async function highlight(code: string, language: string): Promise<string> {
   "use cache";
-  const options = { themes: { light: "github-light", dark: "github-dark" }, defaultColor: false as const };
+  const options = { themes: { light: "github-light-high-contrast", dark: "github-dark-default" }, defaultColor: false as const };
   try {
     return await codeToHtml(code, { lang: language, ...options });
   } catch {

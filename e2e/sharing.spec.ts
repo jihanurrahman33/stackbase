@@ -42,6 +42,7 @@ test("publishing, reading as a guest and forking with credit", async ({ browser 
   await guest.goto(`/feed?q=${stamp}&sort=published`);
   await guest.getByRole("link", { name: title }).click();
   await expect(guest.getByRole("link", { name: "Sign in to fork" })).toBeVisible();
+  await expect(guest).toHaveTitle(`${title} · Stackbase`);
   const publicUrl = guest.url();
 
   await register(reader, "Reader Test", `reader-${stamp}@example.com`);

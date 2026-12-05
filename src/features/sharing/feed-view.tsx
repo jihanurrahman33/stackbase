@@ -76,6 +76,7 @@ async function Results({ path, searchParams, fixed }: Props) {
 
   return (
     <>
+      <h2 className="sr-only">Results</h2>
       <p className="text-muted mb-3 text-sm">
         {plural(page.total, "published item")}
         {filter.tag && ` tagged #${filter.tag}`}

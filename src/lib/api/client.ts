@@ -7,6 +7,7 @@ export class ApiError extends Error {
     readonly status: number,
     message: string,
     readonly fields: Record<string, string> = {},
+    readonly code = "",
   ) {
     super(message);
     this.name = "ApiError";
@@ -57,7 +58,8 @@ export async function api<T = void>(path: string, { method = "GET", body }: Opti
   if (response.status === 204) return undefined as T;
   const payload = await response.json().catch(() => null);
   if (!response.ok) {
-    throw new ApiError(response.status, payload?.error?.message ?? "The request failed.", payload?.error?.fields);
+    const { message = "The request failed.", fields, code } = payload?.error ?? {};
+    throw new ApiError(response.status, message, fields, code);
   }
   return payload as T;
 }

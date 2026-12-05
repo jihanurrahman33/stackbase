@@ -111,10 +111,10 @@ export function ResourceDetail({ resource }: { resource: Resource }) {
               <Memberships id={resource.id} />
             </AsyncSection>
           </section>
-          <dl className="text-muted space-y-1 text-sm">
-            <div>added {formatDate(resource.createdAt)}</div>
-            <div>updated {formatDate(resource.updatedAt)}</div>
-          </dl>
+          <p className="text-muted space-y-1 text-sm">
+            <span className="block">added {formatDate(resource.createdAt)}</span>
+            <span className="block">updated {formatDate(resource.updatedAt)}</span>
+          </p>
         </aside>
       </div>
     </article>
