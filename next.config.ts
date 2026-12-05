@@ -1,7 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  experimental: {
+    // route.go handlers: the Stackbase API is written in Go.
+    goRoutes: true,
+  },
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,
