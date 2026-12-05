@@ -19,12 +19,12 @@ type errorBody struct {
 }
 
 var statuses = map[domain.Code]int{
-	domain.CodeValidation:   http.StatusUnprocessableEntity,
-	domain.CodeUnauthorized: http.StatusUnauthorized,
-	domain.CodeNotFound:     http.StatusNotFound,
-	domain.CodeConflict:     http.StatusConflict,
-	domain.CodeRateLimited:  http.StatusTooManyRequests,
-	domain.CodeForbidden:    http.StatusForbidden,
+	domain.CodeValidation:     http.StatusUnprocessableEntity,
+	domain.CodeUnauthorized:   http.StatusUnauthorized,
+	domain.CodeNotFound:       http.StatusNotFound,
+	domain.CodeConflict:       http.StatusConflict,
+	domain.CodeRateLimited:    http.StatusTooManyRequests,
+	domain.CodeForbidden:      http.StatusForbidden,
 	domain.CodeBadCredentials: http.StatusUnauthorized,
 }
 
