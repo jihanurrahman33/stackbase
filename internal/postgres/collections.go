@@ -2,6 +2,7 @@ package postgres
 
 import (
 	"context"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -12,13 +13,31 @@ import (
 // Collections implements domain.CollectionRepository.
 type Collections struct{ DB *pgxpool.Pool }
 
+// As with resources, the source join only matches public originals.
+const collectionFrom = ` FROM collections c
+	JOIN users u ON u.id = c.user_id
+	LEFT JOIN users fu ON fu.id = c.forked_from_user
+	LEFT JOIN collections src ON src.id = c.forked_from AND src.visibility = 'public'`
+
 const collectionSelect = `SELECT c.id, c.user_id, c.name, c.description,
 	(SELECT count(*) FROM collection_resources cr WHERE cr.collection_id = c.id),
-	c.created_at, c.updated_at FROM collections c`
+	(SELECT count(*) FROM collection_resources cr JOIN resources r ON r.id = cr.resource_id
+		WHERE cr.collection_id = c.id AND r.visibility = 'public'),
+	c.created_at, c.updated_at, c.visibility, c.published_at, u.username, u.name,
+	c.forked_at, coalesce(fu.username, ''), coalesce(src.id::text, ''), coalesce(src.name, ''),
+	(SELECT count(*) FROM collections f WHERE f.forked_from = c.id) AS fork_count` + collectionFrom
 
 func scanCollection(row pgx.Row) (domain.Collection, error) {
 	var c domain.Collection
-	err := row.Scan(&c.ID, &c.UserID, &c.Name, &c.Description, &c.ItemCount, &c.CreatedAt, &c.UpdatedAt)
+	var forkedAt *time.Time
+	var origin domain.ForkOrigin
+	err := row.Scan(&c.ID, &c.UserID, &c.Name, &c.Description, &c.ItemCount, &c.PublicItemCount,
+		&c.CreatedAt, &c.UpdatedAt, &c.Visibility, &c.PublishedAt, &c.Author.Username, &c.Author.Name,
+		&forkedAt, &origin.Username, &origin.SourceID, &origin.Title, &c.ForkCount)
+	if forkedAt != nil {
+		origin.At = *forkedAt
+		c.ForkedFrom = &origin
+	}
 	return c, translate(err)
 }
 

@@ -49,6 +49,12 @@ func (a *API) Router() http.Handler {
 	mux.Handle("PUT "+v1+"/resources/{id}/visibility", a.private(a.setVisibility))
 	mux.Handle("POST "+v1+"/resources/{id}/fork", a.private(a.fork))
 
+	mux.Handle("GET "+v1+"/public/collections", handler(a.collectionFeed))
+	mux.Handle("GET "+v1+"/public/collections/{id}", handler(a.publicCollection))
+	mux.Handle("GET "+v1+"/public/collections/{id}/resources", handler(a.publicCollectionItems))
+	mux.Handle("PUT "+v1+"/collections/{id}/visibility", a.private(a.setCollectionVisibility))
+	mux.Handle("POST "+v1+"/collections/{id}/fork", a.private(a.forkCollection))
+
 	mux.Handle("GET "+v1+"/dashboard", a.private(a.dashboard))
 	mux.Handle("GET "+v1+"/facets", a.private(a.facets))
 

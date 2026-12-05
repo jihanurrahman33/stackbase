@@ -25,13 +25,31 @@ func ValidatePassword(v *Validator, password, field string) {
 
 // Collection groups resources of any kind.
 type Collection struct {
-	ID          string    `json:"id"`
-	UserID      string    `json:"-"`
-	Name        string    `json:"name"`
-	Description string    `json:"description"`
-	ItemCount   int       `json:"itemCount"`
-	CreatedAt   time.Time `json:"createdAt"`
-	UpdatedAt   time.Time `json:"updatedAt"`
+	ID              string     `json:"id"`
+	UserID          string     `json:"-"`
+	Name            string     `json:"name"`
+	Description     string     `json:"description"`
+	ItemCount       int        `json:"itemCount"`
+	PublicItemCount int        `json:"publicItemCount"`
+	CreatedAt       time.Time  `json:"createdAt"`
+	UpdatedAt       time.Time  `json:"updatedAt"`
+	Visibility      Visibility `json:"visibility"`
+	PublishedAt     *time.Time `json:"publishedAt"`
+	Author          Author     `json:"author"`
+	// ForkedFrom is nil for original work.
+	ForkedFrom *ForkOrigin `json:"forkedFrom"`
+	ForkCount  int         `json:"forkCount"`
+}
+
+// Anonymize hides how much of a published collection is still private.
+func (c *Collection) Anonymize() { c.ItemCount = c.PublicItemCount }
+
+// CollectionPage is one slice of the published collections.
+type CollectionPage struct {
+	Items    []Collection `json:"items"`
+	Total    int          `json:"total"`
+	Page     int          `json:"page"`
+	PageSize int          `json:"pageSize"`
 }
 
 // Prepare normalises and validates a collection.

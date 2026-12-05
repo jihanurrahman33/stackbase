@@ -43,7 +43,7 @@ func scanResource(row pgx.Row, extra ...any) (*domain.Resource, error) {
 		&r.CreatedAt, &r.UpdatedAt, &r.LastAccessedAt,
 		&language, &code, &url, &category, &notes, &body,
 		&r.Visibility, &r.PublishedAt, &r.Author.Username, &r.Author.Name,
-		&forkedAt, &origin.Username, &origin.ResourceID, &origin.Title, &r.ForkCount}, extra...)
+		&forkedAt, &origin.Username, &origin.SourceID, &origin.Title, &r.ForkCount}, extra...)
 	if err := row.Scan(dest...); err != nil {
 		return nil, translate(err)
 	}

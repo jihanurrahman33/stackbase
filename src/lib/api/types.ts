@@ -24,7 +24,7 @@ type Base = {
 export type Visibility = "private" | "public";
 export type Author = { username: string; name: string };
 /** Empty strings mean the original is gone or no longer public. */
-export type ForkOrigin = { username: string; resourceId: string; title: string; at: string };
+export type ForkOrigin = { username: string; sourceId: string; title: string; at: string };
 export type Profile = { username: string; name: string; joinedAt: string; publicCount: number };
 
 export type Resource =
@@ -42,8 +42,14 @@ export type Collection = {
   name: string;
   description: string;
   itemCount: number;
+  publicItemCount: number;
   createdAt: string;
   updatedAt: string;
+  visibility: Visibility;
+  publishedAt: string | null;
+  author: Author;
+  forkedFrom: ForkOrigin | null;
+  forkCount: number;
 };
 
 export type Dashboard = {

@@ -32,10 +32,10 @@ type Author struct {
 type ForkOrigin struct {
 	// Username is empty once the original account has been deleted.
 	Username string `json:"username"`
-	// ResourceID and Title are only set while the original is still public.
-	ResourceID string    `json:"resourceId"`
-	Title      string    `json:"title"`
-	At         time.Time `json:"at"`
+	// SourceID and Title are only set while the original is still public.
+	SourceID string    `json:"sourceId"`
+	Title    string    `json:"title"`
+	At       time.Time `json:"at"`
 }
 
 // Profile is what anyone may see about an author.

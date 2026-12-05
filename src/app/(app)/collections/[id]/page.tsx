@@ -7,6 +7,8 @@ import { PageHeader } from "@/components/ui/surface";
 import { deleteCollection } from "@/features/collections/actions";
 import { CollectionForm } from "@/features/collections/collection-form";
 import { LibraryView } from "@/features/resources/components/library-view";
+import { CollectionVisibility } from "@/features/sharing/collection-visibility";
+import { ForkCredit } from "@/features/sharing/fork-credit";
 import { getCollection } from "@/lib/api/queries";
 
 export const metadata: Metadata = { title: "Collection" };
@@ -32,6 +34,12 @@ async function CollectionContent({ params, searchParams }: PageProps<"/collectio
           />
         }
       />
+      {collection.forkedFrom && (
+        <div className="-mt-5 mb-6">
+          <ForkCredit origin={collection.forkedFrom} base="/feed/collections" />
+        </div>
+      )}
+      <CollectionVisibility collection={collection} />
       <LibraryView
         path={`/collections/${collection.id}`}
         searchParams={searchParams}

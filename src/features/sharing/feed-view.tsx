@@ -4,7 +4,7 @@ import { buttonClass } from "@/components/ui/button";
 import { Pagination } from "@/components/ui/pagination";
 import { ListSkeleton, Shimmer } from "@/components/ui/shimmer";
 import { EmptyState } from "@/components/ui/surface";
-import { getFeed, type ResourceFilter } from "@/lib/api/queries";
+import { getFeed, getPublicCollectionItems, type ResourceFilter } from "@/lib/api/queries";
 import { plural } from "@/lib/format";
 import { FilterBar, FilterQuery, FilterSelect } from "../resources/components/filter-bar";
 import { ResourceRows } from "../resources/components/resource-row";
@@ -55,7 +55,8 @@ async function Filters({ path, searchParams, fixed }: Props) {
 async function Results({ path, searchParams, fixed }: Props) {
   const params = await searchParams;
   const filter = readFilter(params, fixed);
-  const page = await getFeed(filter);
+  const { collection, ...rest } = filter;
+  const page = await (collection ? getPublicCollectionItems(collection, rest) : getFeed(rest));
 
   if (page.total === 0) {
     const narrowed = Boolean(filter.q || filter.kind || filter.tag);

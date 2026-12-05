@@ -2,7 +2,6 @@ package postgres
 
 import (
 	"context"
-	"errors"
 
 	"github.com/jackc/pgx/v5"
 
@@ -31,36 +30,54 @@ func (repo Resources) SetVisibility(ctx context.Context, userID, id string, v do
 		WHERE id = $1 AND user_id = $2`, id, userID, string(v)))
 }
 
+// copyPublished forks every public resource matching condition into userID's
+// library, skipping ones already forked, and returns the new ids. The condition
+// is a constant from this package; its value travels as $2.
+func copyPublished(ctx context.Context, tx pgx.Tx, userID, condition, value string) ([]string, error) {
+	rows, err := tx.Query(ctx, `INSERT INTO resources
+		(user_id, kind, title, description, tags, search_text, forked_at, forked_from, forked_from_user)
+		SELECT $1, r.kind, r.title, r.description, r.tags, r.search_text, now(), r.id, r.user_id
+		FROM resources r WHERE `+condition+` AND r.visibility = 'public' AND r.user_id <> $1
+		ON CONFLICT (user_id, forked_from) WHERE forked_from IS NOT NULL DO NOTHING
+		RETURNING id`, userID, value)
+	if err != nil {
+		return nil, err
+	}
+	ids, err := pgx.CollectRows(rows, pgx.RowTo[string])
+	if err != nil || len(ids) == 0 {
+		return ids, err
+	}
+	for _, statement := range []string{
+		`INSERT INTO snippets (resource_id, language, code)
+			SELECT r.id, d.language, d.code FROM resources r JOIN snippets d ON d.resource_id = r.forked_from WHERE r.id = ANY($1::uuid[])`,
+		`INSERT INTO bookmarks (resource_id, url, category, notes)
+			SELECT r.id, d.url, d.category, d.notes FROM resources r JOIN bookmarks d ON d.resource_id = r.forked_from WHERE r.id = ANY($1::uuid[])`,
+		`INSERT INTO notes (resource_id, category, body)
+			SELECT r.id, d.category, d.body FROM resources r JOIN notes d ON d.resource_id = r.forked_from WHERE r.id = ANY($1::uuid[])`,
+	} {
+		if _, err := tx.Exec(ctx, statement, ids); err != nil {
+			return nil, err
+		}
+	}
+	return ids, nil
+}
+
 // Fork copies the row and its details in one transaction. The source must still
 // be public at that moment, and the copy starts out private.
 func (repo Resources) Fork(ctx context.Context, userID, sourceID string) (string, bool, error) {
 	var id string
 	created := false
 	err := pgx.BeginFunc(ctx, repo.DB, func(tx pgx.Tx) error {
-		err := tx.QueryRow(ctx, `INSERT INTO resources
-			(user_id, kind, title, description, tags, search_text, forked_at, forked_from, forked_from_user)
-			SELECT $1, kind, title, description, tags, search_text, now(), id, user_id
-			FROM resources WHERE id = $2 AND visibility = 'public' AND user_id <> $1
-			ON CONFLICT (user_id, forked_from) WHERE forked_from IS NOT NULL DO NOTHING
-			RETURNING id`, userID, sourceID).Scan(&id)
-		if errors.Is(err, pgx.ErrNoRows) {
-			return translate(tx.QueryRow(ctx, "SELECT id FROM resources WHERE user_id = $1 AND forked_from = $2",
-				userID, sourceID).Scan(&id))
-		}
+		copied, err := copyPublished(ctx, tx, userID, "r.id = $2", sourceID)
 		if err != nil {
 			return err
 		}
-		created = true
-		for _, copyDetails := range []string{
-			"INSERT INTO snippets (resource_id, language, code) SELECT $1, language, code FROM snippets WHERE resource_id = $2",
-			"INSERT INTO bookmarks (resource_id, url, category, notes) SELECT $1, url, category, notes FROM bookmarks WHERE resource_id = $2",
-			"INSERT INTO notes (resource_id, category, body) SELECT $1, category, body FROM notes WHERE resource_id = $2",
-		} {
-			if _, err := tx.Exec(ctx, copyDetails, id, sourceID); err != nil {
-				return err
-			}
+		if len(copied) == 1 {
+			id, created = copied[0], true
+			return nil
 		}
-		return nil
+		return translate(tx.QueryRow(ctx, "SELECT id FROM resources WHERE user_id = $1 AND forked_from = $2",
+			userID, sourceID).Scan(&id))
 	})
 	return id, created, err
 }
