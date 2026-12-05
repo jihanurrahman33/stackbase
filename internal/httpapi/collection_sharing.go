@@ -40,7 +40,7 @@ func (a *API) setCollectionVisibility(w http.ResponseWriter, r *http.Request, wh
 	if err := decode(w, r, &in); err != nil {
 		return err
 	}
-	return noContent(w, a.Library.SetCollectionVisibility(r.Context(), who.user.ID, r.PathValue("id"), in.Visibility))
+	return noContent(w, a.Library.SetCollectionVisibility(r.Context(), who.user, r.PathValue("id"), in.Visibility))
 }
 
 func (a *API) forkCollection(w http.ResponseWriter, r *http.Request, who identity) error {

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { AsyncSection } from "@/components/ui/async-section";
 import { DetailSkeleton } from "@/components/ui/shimmer";
 import { PageHeader } from "@/components/ui/surface";
+import { ReportControl } from "@/features/moderation/report-control";
 import { ResourceBody } from "@/features/resources/components/resource-detail";
 import { KINDS, resourceHref } from "@/features/resources/kinds";
 import { forkResource } from "@/features/sharing/actions";
@@ -49,6 +50,7 @@ async function Shared({ params }: Pick<PageProps<"/feed/[id]">, "params">) {
         {resource.forkedFrom && <ForkCredit origin={resource.forkedFrom} />}
       </div>
       <ResourceBody resource={resource} untrusted />
+      <ReportControl targetType="resource" targetId={resource.id} author={resource.author.username} />
     </article>
   );
 }

@@ -10,8 +10,9 @@ import (
 
 // API holds the use cases the endpoints call.
 type API struct {
-	Auth    *application.Auth
-	Library *application.Library
+	Auth       *application.Auth
+	Library    *application.Library
+	Moderation *application.Moderation
 }
 
 // private resolves the bearer token before running h.
@@ -54,6 +55,14 @@ func (a *API) Router() http.Handler {
 	mux.Handle("GET "+v1+"/public/collections/{id}/resources", handler(a.publicCollectionItems))
 	mux.Handle("PUT "+v1+"/collections/{id}/visibility", a.private(a.setCollectionVisibility))
 	mux.Handle("POST "+v1+"/collections/{id}/fork", a.private(a.forkCollection))
+
+	mux.Handle("POST "+v1+"/reports", a.private(a.report))
+	mux.Handle("GET "+v1+"/moderation/reports", a.private(a.queue))
+	mux.Handle("POST "+v1+"/moderation/reports/{id}/dismiss", a.private(a.dismissReport))
+	mux.Handle("POST "+v1+"/moderation/reports/{id}/remove", a.private(a.removeReported))
+	mux.Handle("POST "+v1+"/moderation/reports/{id}/restore", a.private(a.restoreReported))
+	mux.Handle("GET "+v1+"/moderation/suspended", a.private(a.suspended))
+	mux.Handle("DELETE "+v1+"/moderation/suspended/{username}", a.private(a.unsuspend))
 
 	mux.Handle("GET "+v1+"/dashboard", a.private(a.dashboard))
 	mux.Handle("GET "+v1+"/facets", a.private(a.facets))

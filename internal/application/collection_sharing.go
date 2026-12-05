@@ -8,14 +8,18 @@ import (
 )
 
 // SetCollectionVisibility publishes a collection and its items, or withdraws it.
-func (l *Library) SetCollectionVisibility(ctx context.Context, userID, id string, v domain.Visibility) error {
-	if !domain.ValidID(id) {
-		return domain.ErrNotFound
-	}
+func (l *Library) SetCollectionVisibility(ctx context.Context, user *domain.User, id string, v domain.Visibility) error {
 	if err := v.Validate(); err != nil {
 		return err
 	}
-	return l.Collections.SetVisibility(ctx, userID, id, v)
+	current, err := l.Collection(ctx, user.ID, id)
+	if err != nil {
+		return err
+	}
+	if err := mayPublish(user, v, current.Removal); err != nil {
+		return err
+	}
+	return l.Collections.SetVisibility(ctx, user.ID, id, v)
 }
 
 // PublicCollection returns a shared collection as a visitor may see it.

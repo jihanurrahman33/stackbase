@@ -121,6 +121,8 @@ type Resource struct {
 	// ForkedFrom is nil for original work.
 	ForkedFrom *ForkOrigin `json:"forkedFrom"`
 	ForkCount  int         `json:"forkCount"`
+	// Removal is set after a moderator took this out of public view.
+	Removal *Removal `json:"removal"`
 }
 
 // Anonymize removes what only the owner may know, for public readers.

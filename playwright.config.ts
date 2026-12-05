@@ -6,6 +6,8 @@ export default defineConfig({
   // The long library flow runs far from the database on developer machines.
   timeout: 180_000,
   expect: { timeout: 15_000 },
+  // Flows share one database and one server; running them in turn keeps timings honest.
+  workers: 1,
   // Starts the production build unless a deployment URL is given.
   webServer: process.env.E2E_BASE_URL
     ? undefined

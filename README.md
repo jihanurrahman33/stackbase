@@ -42,9 +42,17 @@ Browser → Next.js (Server Components, Server Actions)
 
 ## Sharing and forks
 
-Everything is private until its owner chooses **Make public**. Public items appear on `/feed` and on the author's page (`/u/username`), readable without an account. **Fork** copies an item into your library as private, once per person, and keeps a "Forked from @author / title" credit. If the original is unpublished the title is hidden; if the account is deleted the credit says so. Emails, favorites and view history are never exposed. There is no reporting or moderation tooling yet.
+Everything is private until its owner chooses **Make public**. Public items appear on `/feed` and on the author's page (`/u/username`), readable without an account. **Fork** copies an item into your library as private, once per person, and keeps a "Forked from @author / title" credit. If the original is unpublished the title is hidden; if the account is deleted the credit says so. Emails, favorites and view history are never exposed.
 
 **Collections** can be shared as a whole (`/feed/collections`). Publishing one also publishes the items in it at that moment, after a confirmation. Items filed later stay private until published. Forking a collection copies it and its public items, reusing anything already forked. Making a collection private leaves its items as they are.
+
+### Moderation
+
+Signed-in readers can report a public item or collection. Moderators work the queue at `/moderation`: dismiss, take down (optionally with public forks, or suspending the author's publishing) and later restore. Each report keeps a snapshot of what was public, so moderators never need to read private content. A database constraint stops taken-down content being public. Moderator rights are granted only from the command line, because email addresses are not verified:
+
+```bash
+DATABASE_URL=… go run ./cmd/role -email you@example.com -role moderator   # or -role member
+```
 
 ## Run locally
 

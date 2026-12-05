@@ -20,5 +20,6 @@ export const config = {
     "/favorites/:path*",
     "/search/:path*",
     "/settings/:path*",
+    "/moderation/:path*",
   ],
 };

@@ -8,14 +8,18 @@ import (
 )
 
 // SetVisibility publishes a resource or takes it back.
-func (l *Library) SetVisibility(ctx context.Context, userID, id string, v domain.Visibility) error {
-	if !domain.ValidID(id) {
-		return domain.ErrNotFound
-	}
+func (l *Library) SetVisibility(ctx context.Context, user *domain.User, id string, v domain.Visibility) error {
 	if err := v.Validate(); err != nil {
 		return err
 	}
-	return l.Resources.SetVisibility(ctx, userID, id, v)
+	current, err := l.Get(ctx, user.ID, id)
+	if err != nil {
+		return err
+	}
+	if err := mayPublish(user, v, current.Removal); err != nil {
+		return err
+	}
+	return l.Resources.SetVisibility(ctx, user.ID, id, v)
 }
 
 // PublicResource returns something its owner chose to share.
