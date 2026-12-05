@@ -33,11 +33,11 @@ jobs:
         with:
           go-version-file: go.mod
       - name: Format
-        run: test -z "$(gofmt -l internal src)"
+        run: test -z "$(gofmt -l internal cmd db src)"
       - name: Vet
-        run: go vet ./internal/...
+        run: go vet ./internal/... ./cmd/... ./db/...
       - name: Test
-        run: go test -race ./internal/...
+        run: go test -race ./internal/... ./cmd/... ./db/...
 
   web:
     name: Web
