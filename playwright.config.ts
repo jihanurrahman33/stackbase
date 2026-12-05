@@ -3,7 +3,8 @@ import { defineConfig, devices } from "@playwright/test";
 /** Run against any deployment with E2E_BASE_URL; defaults to a local `pnpm start`. */
 export default defineConfig({
   testDir: "./e2e",
-  timeout: 90_000,
+  // The long library flow runs far from the database on developer machines.
+  timeout: 180_000,
   expect: { timeout: 15_000 },
   // Starts the production build unless a deployment URL is given.
   webServer: process.env.E2E_BASE_URL

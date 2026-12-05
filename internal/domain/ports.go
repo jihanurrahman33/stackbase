@@ -62,6 +62,14 @@ type CollectionRepository interface {
 	ContainingIDs(ctx context.Context, userID, resourceID string) ([]string, error)
 	Add(ctx context.Context, userID, collectionID, resourceID string) error
 	Remove(ctx context.Context, userID, collectionID, resourceID string) error
+	// SetVisibility publishes or withdraws a collection. Publishing also
+	// publishes the items in it at that moment.
+	SetVisibility(ctx context.Context, userID, id string, v Visibility) error
+	Public(ctx context.Context, id string) (*Collection, error)
+	ListPublic(ctx context.Context, f Filter) (CollectionPage, error)
+	// Fork copies a public collection and its public items, once. It returns the
+	// id of the copy and whether this call made it.
+	Fork(ctx context.Context, userID, sourceID string) (string, bool, error)
 }
 
 // RateLimiter counts attempts in a fixed window.

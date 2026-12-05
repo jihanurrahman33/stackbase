@@ -86,7 +86,7 @@ func TestSharingAndForks(t *testing.T) {
 	// Taking the original back keeps the credit but hides its title.
 	author.call("PUT", "/resources/"+id+"/visibility", `{"visibility":"private"}`, http.StatusNoContent)
 	origin = reader.call("GET", "/resources/"+forkID, "", http.StatusOK)["forkedFrom"].(map[string]any)
-	if origin["username"] != handle || origin["title"] != "" || origin["resourceId"] != "" {
+	if origin["username"] != handle || origin["title"] != "" || origin["sourceId"] != "" {
 		t.Errorf("origin after unpublish = %v", origin)
 	}
 

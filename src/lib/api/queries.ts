@@ -70,6 +70,11 @@ export const getDashboard = () => query<Dashboard>("/dashboard");
 // Published content, readable without an account.
 export const getFeed = (filter: ResourceFilter) => query<Page<Resource>>(`/public/resources?${toSearchParams(filter)}`);
 export const getPublicResource = (id: string) => query<Resource>(`/public/resources/${encodeURIComponent(id)}`);
+export const getPublicCollections = (filter: ResourceFilter) =>
+  query<Page<Collection>>(`/public/collections?${toSearchParams(filter)}`);
+export const getPublicCollection = (id: string) => query<Collection>(`/public/collections/${encodeURIComponent(id)}`);
+export const getPublicCollectionItems = (id: string, filter: ResourceFilter) =>
+  query<Page<Resource>>(`/public/collections/${encodeURIComponent(id)}/resources?${toSearchParams(filter)}`);
 export const getProfile = (username: string) => query<Profile>(`/public/users/${encodeURIComponent(username)}`);
 export const getResources = (filter: ResourceFilter) => query<Page<Resource>>(`/resources?${toSearchParams(filter)}`);
 export const getResource = (id: string) => query<Resource>(`/resources/${encodeURIComponent(id)}`);

@@ -1,40 +1,17 @@
-import { GitFork } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AsyncSection } from "@/components/ui/async-section";
-import { buttonClass } from "@/components/ui/button";
 import { DetailSkeleton } from "@/components/ui/shimmer";
-import { SubmitButton } from "@/components/ui/submit-button";
 import { PageHeader } from "@/components/ui/surface";
-import { BySession } from "@/features/auth/by-session";
 import { ResourceBody } from "@/features/resources/components/resource-detail";
 import { KINDS, resourceHref } from "@/features/resources/kinds";
 import { forkResource } from "@/features/sharing/actions";
+import { ForkAction } from "@/features/sharing/fork-action";
 import { ForkCredit } from "@/features/sharing/fork-credit";
-import { getOptionalUser, getPublicResource } from "@/lib/api/queries";
-import type { Resource } from "@/lib/api/types";
+import { getPublicResource } from "@/lib/api/queries";
 import { formatDate, plural } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Shared item" };
-
-/** Owners get a way back to their copy; everyone else can fork. */
-async function MemberAction({ resource }: { resource: Resource }) {
-  const user = await getOptionalUser();
-  if (user?.username === resource.author.username) {
-    return (
-      <Link href={resourceHref(resource)} className={buttonClass({ variant: "secondary" })}>
-        Open in your library
-      </Link>
-    );
-  }
-  return (
-    <form action={forkResource.bind(null, resource.id)}>
-      <SubmitButton>
-        <GitFork className="size-4" aria-hidden /> Fork to my library
-      </SubmitButton>
-    </form>
-  );
-}
 
 async function Shared({ params }: Pick<PageProps<"/feed/[id]">, "params">) {
   const resource = await getPublicResource((await params).id);
@@ -45,14 +22,11 @@ async function Shared({ params }: Pick<PageProps<"/feed/[id]">, "params">) {
         title={resource.title}
         description={resource.description}
         actions={
-          <BySession
-            fallback={<span aria-hidden className="h-10 w-44" />}
-            member={<MemberAction resource={resource} />}
-            guest={
-              <Link href="/login" className={buttonClass()}>
-                Sign in to fork
-              </Link>
-            }
+          <ForkAction
+            author={resource.author.username}
+            ownHref={resourceHref(resource)}
+            action={forkResource.bind(null, resource.id)}
+            label="Fork to my library"
           />
         }
       />
