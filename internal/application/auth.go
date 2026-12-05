@@ -3,6 +3,8 @@ package application
 
 import (
 	"context"
+	"crypto/rand"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -57,7 +59,12 @@ func (a *Auth) Register(ctx context.Context, name, email, password string) (*Ses
 	if err != nil {
 		return nil, err
 	}
-	user := &domain.User{Name: name, Email: email, PasswordHash: hash}
+	suffix := make([]byte, 3)
+	if _, err := rand.Read(suffix); err != nil {
+		return nil, err
+	}
+	username := domain.SuggestUsername(name, hex.EncodeToString(suffix))
+	user := &domain.User{Name: name, Username: username, Email: email, PasswordHash: hash}
 	if err := a.Users.Create(ctx, user); err != nil {
 		return nil, err
 	}
@@ -185,18 +192,22 @@ func (a *Auth) ChangePassword(ctx context.Context, user *domain.User, token, cur
 	return a.setPassword(ctx, user.ID, next, security.HashToken(token))
 }
 
-// Rename updates the profile name.
-func (a *Auth) Rename(ctx context.Context, user *domain.User, name string) error {
-	name = strings.TrimSpace(name)
+// UpdateProfile changes the display name and public handle.
+func (a *Auth) UpdateProfile(ctx context.Context, user *domain.User, name, username string) error {
+	name, username = strings.TrimSpace(name), domain.NormalizeUsername(username)
+	if username == "" {
+		username = user.Username
+	}
 	v := &domain.Validator{}
 	v.Text(name, 1, 80, "name", "Name")
+	domain.ValidateUsername(v, username, "username")
 	if err := v.Err(); err != nil {
 		return err
 	}
-	if err := a.Users.UpdateName(ctx, user.ID, name); err != nil {
+	if err := a.Users.UpdateProfile(ctx, user.ID, name, username); err != nil {
 		return err
 	}
-	user.Name = name
+	user.Name, user.Username = name, username
 	return nil
 }
 

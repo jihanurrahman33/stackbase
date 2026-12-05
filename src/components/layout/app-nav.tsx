@@ -11,6 +11,7 @@ const sections = [
   { href: "/notes", label: "Notes" },
   { href: "/collections", label: "Collections" },
   { href: "/favorites", label: "Favorites" },
+  { href: "/feed", label: "Feed" },
   { href: "/settings", label: "Settings" },
 ] as const;
 

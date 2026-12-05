@@ -10,6 +10,7 @@ import (
 type Library struct {
 	Resources   domain.ResourceRepository
 	Collections domain.CollectionRepository
+	Limiter     domain.RateLimiter
 }
 
 // Create validates and stores a new resource.
@@ -18,7 +19,16 @@ func (l *Library) Create(ctx context.Context, userID string, r *domain.Resource)
 	if err := r.Prepare(); err != nil {
 		return err
 	}
-	return l.Resources.Create(ctx, r)
+	if err := l.Resources.Create(ctx, r); err != nil {
+		return err
+	}
+	// Read it back so the response carries the stored defaults and author.
+	stored, err := l.Resources.Get(ctx, userID, r.ID)
+	if err != nil {
+		return err
+	}
+	*r = *stored
+	return nil
 }
 
 // Update replaces the editable content of a resource. Its kind cannot change.
@@ -48,6 +58,7 @@ func (l *Library) Get(ctx context.Context, userID, id string) (*domain.Resource,
 
 // List returns a filtered page.
 func (l *Library) List(ctx context.Context, userID string, f domain.Filter) (domain.Page, error) {
+	f.Author = ""
 	f.Normalize()
 	if f.CollectionID != "" && !domain.ValidID(f.CollectionID) {
 		return domain.Page{}, domain.ErrNotFound

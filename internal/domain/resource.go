@@ -115,6 +115,17 @@ type Resource struct {
 	CreatedAt      time.Time  `json:"createdAt"`
 	UpdatedAt      time.Time  `json:"updatedAt"`
 	LastAccessedAt *time.Time `json:"lastAccessedAt"`
+	Visibility     Visibility `json:"visibility"`
+	PublishedAt    *time.Time `json:"publishedAt"`
+	Author         Author     `json:"author"`
+	// ForkedFrom is nil for original work.
+	ForkedFrom *ForkOrigin `json:"forkedFrom"`
+	ForkCount  int         `json:"forkCount"`
+}
+
+// Anonymize removes what only the owner may know, for public readers.
+func (r *Resource) Anonymize() {
+	r.Favorite, r.LastAccessedAt = false, nil
 }
 
 // Prepare normalises user input and validates it.
@@ -148,6 +159,9 @@ const (
 	SortUpdated  Sort = "updated"
 	SortTitle    Sort = "title"
 	SortAccessed Sort = "accessed"
+	SortForks    Sort = "forks"
+	// SortPublished orders the public feed.
+	SortPublished Sort = "published"
 )
 
 // Filter describes which resources a listing wants. Zero values mean "any".
@@ -160,9 +174,11 @@ type Filter struct {
 	CollectionID string
 	FavoriteOnly bool
 	AccessedOnly bool
-	Sort         Sort
-	Page         int
-	PageSize     int
+	// Author narrows a public listing to one username.
+	Author   string
+	Sort     Sort
+	Page     int
+	PageSize int
 }
 
 // Normalize clamps paging and defaults the sort order.
@@ -177,7 +193,7 @@ func (f *Filter) Normalize() {
 	}
 	f.PageSize = min(f.PageSize, 100)
 	switch f.Sort {
-	case SortCreated, SortUpdated, SortTitle, SortAccessed:
+	case SortCreated, SortUpdated, SortTitle, SortAccessed, SortForks, SortPublished:
 	default:
 		f.Sort = SortCreated
 	}

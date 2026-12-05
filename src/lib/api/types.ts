@@ -14,7 +14,18 @@ type Base = {
   createdAt: string;
   updatedAt: string;
   lastAccessedAt: string | null;
+  visibility: Visibility;
+  publishedAt: string | null;
+  author: Author;
+  forkedFrom: ForkOrigin | null;
+  forkCount: number;
 };
+
+export type Visibility = "private" | "public";
+export type Author = { username: string; name: string };
+/** Empty strings mean the original is gone or no longer public. */
+export type ForkOrigin = { username: string; resourceId: string; title: string; at: string };
+export type Profile = { username: string; name: string; joinedAt: string; publicCount: number };
 
 export type Resource =
   | (Base & { kind: "snippet"; details: SnippetDetails })
@@ -43,5 +54,5 @@ export type Dashboard = {
   collections: Collection[] | null;
 };
 
-export type User = { id: string; name: string; email: string; createdAt: string };
+export type User = { id: string; name: string; username: string; email: string; createdAt: string };
 export type Session = { token: string; expiresAt: string; user: User };

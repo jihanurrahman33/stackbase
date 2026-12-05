@@ -14,6 +14,7 @@ export function readFilter(params: RawParams, fixed: ResourceFilter = {}): Resou
     category: one(params.category),
     tag: one(params.tag),
     sort: one(params.sort),
+    author: one(params.author),
     favorite: one(params.favorite) === "true",
     page: Math.max(1, Number.parseInt(one(params.page) ?? "1", 10) || 1),
     ...fixed,

@@ -10,14 +10,15 @@ type Props = {
   description: string;
   confirmLabel: string;
   action: () => Promise<void>;
+  tone?: "danger" | "primary";
 };
 
-/** A destructive action behind a native modal dialog (focus trap and Esc included). */
-export function ConfirmAction({ trigger, title, description, confirmLabel, action }: Props) {
+/** A consequential action behind a native modal dialog (focus trap and Esc included). */
+export function ConfirmAction({ trigger, title, description, confirmLabel, action, tone = "danger" }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   return (
     <>
-      <Button variant="danger" size="sm" onClick={() => dialog.current?.showModal()}>
+      <Button variant={tone} size="sm" onClick={() => dialog.current?.showModal()}>
         {trigger}
       </Button>
       <dialog
@@ -30,8 +31,9 @@ export function ConfirmAction({ trigger, title, description, confirmLabel, actio
           <Button variant="secondary" size="sm" onClick={() => dialog.current?.close()}>
             Cancel
           </Button>
-          <form action={action}>
-            <SubmitButton variant="danger" size="sm">
+          {/* Close first, so the dialog does not linger over the updated page. */}
+          <form action={action} onSubmit={() => setTimeout(() => dialog.current?.close(), 0)}>
+            <SubmitButton variant={tone} size="sm">
               {confirmLabel}
             </SubmitButton>
           </form>

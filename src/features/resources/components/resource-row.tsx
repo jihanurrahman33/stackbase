@@ -3,7 +3,8 @@ import { ViewTransition } from "react";
 import { Highlight } from "@/components/ui/highlight";
 import type { Resource } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
-import { formatDate, hostOf } from "@/lib/format";
+import { formatDate, hostOf, plural } from "@/lib/format";
+import { ForkCredit } from "../../sharing/fork-credit";
 import { previewOf } from "../preview";
 import { KINDS, resourceHref } from "../kinds";
 import { FavoriteButton } from "./favorite-button";
@@ -29,16 +30,18 @@ type Props = {
    * on a page, so enable it only where each resource appears once.
    */
   morph?: boolean;
+  /** A row in the public feed: links to the public page and names the author. */
+  shared?: boolean;
 };
 
-export function ResourceRow({ resource, term = "", morph }: Props) {
+export function ResourceRow({ resource, term = "", morph, shared }: Props) {
   const { label, tone } = KINDS[resource.kind];
   const preview = previewOf(resource, term);
   const place = origin(resource);
   const title = (
     <h3 className="truncate text-lg font-semibold">
       {/* The stretched link makes the whole row clickable. */}
-      <Link href={resourceHref(resource)} className="after:absolute after:inset-0 group-hover:underline group-hover:underline-offset-4">
+      <Link href={shared ? `/feed/${resource.id}` : resourceHref(resource)} className="after:absolute after:inset-0 group-hover:underline group-hover:underline-offset-4">
         <Highlight text={resource.title} term={term} />
       </Link>
     </h3>
@@ -57,24 +60,34 @@ export function ResourceRow({ resource, term = "", morph }: Props) {
           </p>
         )}
         <p className="text-muted mt-1.5 flex flex-wrap gap-x-3 text-sm">
+          {shared && (
+            <Link href={`/u/${resource.author.username}`} className="text-ink relative z-10 font-medium underline-offset-4 hover:underline">
+              @{resource.author.username}
+            </Link>
+          )}
           <time dateTime={resource.updatedAt}>{formatDate(resource.updatedAt)}</time>
+          {!shared && resource.visibility === "public" && <span className="text-accent font-medium">Public</span>}
+          {resource.forkCount > 0 && <span>{plural(resource.forkCount, "fork")}</span>}
           {resource.tags.slice(0, 5).map((tag) => (
             <span key={tag}>#{tag}</span>
           ))}
         </p>
+        {resource.forkedFrom && <ForkCredit origin={resource.forkedFrom} />}
       </div>
-      <div className="relative z-10 self-start">
-        <FavoriteButton id={resource.id} favorite={resource.favorite} title={resource.title} />
-      </div>
+      {!shared && (
+        <div className="relative z-10 self-start">
+          <FavoriteButton id={resource.id} favorite={resource.favorite} title={resource.title} />
+        </div>
+      )}
     </li>
   );
 }
 
-export function ResourceRows({ items, term, morph }: { items: Resource[] } & Pick<Props, "term" | "morph">) {
+export function ResourceRows({ items, term, morph, shared }: { items: Resource[] } & Pick<Props, "term" | "morph" | "shared">) {
   return (
     <ul className="border-ink border-t-2">
       {items.map((resource) => (
-        <ResourceRow key={resource.id} resource={resource} term={term} morph={morph} />
+        <ResourceRow key={resource.id} resource={resource} term={term} morph={morph} shared={shared} />
       ))}
     </ul>
   );

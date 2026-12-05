@@ -9,6 +9,9 @@ export function SiteNavbar() {
     <header className="on-brand bg-brand text-white">
       <nav aria-label="Main" className="mx-auto flex h-20 max-w-6xl items-center justify-between gap-4 px-5">
         <Logo />
+        <Link href="/feed" className="mr-auto text-[0.9375rem] font-medium underline-offset-4 hover:underline sm:ml-4">
+          Feed
+        </Link>
         <div className="flex h-10 items-center justify-end gap-3 text-[0.9375rem] font-medium whitespace-nowrap sm:gap-5">
           <BySession
             fallback={<span aria-hidden className="h-10 w-36 rounded-md bg-white/15" />}

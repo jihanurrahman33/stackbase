@@ -4,7 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { getSessionToken } from "@/lib/session";
 import { api, ApiError } from "./client";
 import { LIBRARY_TAG } from "./tags";
-import type { Collection, Dashboard, Facets, Kind, Page, Resource, User } from "./types";
+import type { Collection, Dashboard, Facets, Kind, Page, Profile, Resource, User } from "./types";
 
 type Result<T> = { ok: true; data: T } | { ok: false; status: number; message: string };
 
@@ -43,6 +43,7 @@ export type ResourceFilter = {
   tag?: string;
   collection?: string;
   favorite?: boolean;
+  author?: string;
   sort?: string;
   page?: number;
   pageSize?: number;
@@ -65,6 +66,11 @@ export async function getOptionalUser(): Promise<User | null> {
   return result.ok ? result.data : null;
 }
 export const getDashboard = () => query<Dashboard>("/dashboard");
+
+// Published content, readable without an account.
+export const getFeed = (filter: ResourceFilter) => query<Page<Resource>>(`/public/resources?${toSearchParams(filter)}`);
+export const getPublicResource = (id: string) => query<Resource>(`/public/resources/${encodeURIComponent(id)}`);
+export const getProfile = (username: string) => query<Profile>(`/public/users/${encodeURIComponent(username)}`);
 export const getResources = (filter: ResourceFilter) => query<Page<Resource>>(`/resources?${toSearchParams(filter)}`);
 export const getResource = (id: string) => query<Resource>(`/resources/${encodeURIComponent(id)}`);
 export const getFacets = (kind?: Kind) => query<Facets>(`/facets?kind=${kind ?? ""}`);

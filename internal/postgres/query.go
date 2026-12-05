@@ -27,16 +27,26 @@ func (s *spec) sql() string { return " WHERE " + strings.Join(s.conds, " AND ") 
 var likeEscaper = strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`)
 
 var orderings = map[domain.Sort]string{
-	domain.SortCreated:  "r.created_at DESC",
-	domain.SortUpdated:  "r.updated_at DESC",
-	domain.SortTitle:    "lower(r.title) ASC",
-	domain.SortAccessed: "r.last_accessed_at DESC NULLS LAST",
+	domain.SortCreated:   "r.created_at DESC",
+	domain.SortUpdated:   "r.updated_at DESC",
+	domain.SortTitle:     "lower(r.title) ASC",
+	domain.SortAccessed:  "r.last_accessed_at DESC NULLS LAST",
+	domain.SortForks:     "fork_count DESC, r.created_at DESC",
+	domain.SortPublished: "r.published_at DESC NULLS LAST",
 }
 
-// build turns a domain filter into SQL for one owner.
-func build(userID string, f domain.Filter) (s *spec, orderBy string) {
-	s = &spec{}
+// owned limits a query to one person's library.
+func owned(userID string) *spec {
+	s := &spec{}
 	s.where("r.user_id = " + s.arg(userID))
+	return s
+}
+
+// build adds a filter's conditions to a scope and chooses the ordering.
+func build(s *spec, f domain.Filter) (orderBy string) {
+	if f.Author != "" {
+		s.where("u.username = " + s.arg(f.Author))
+	}
 	if f.Kind != "" {
 		s.where("r.kind = " + s.arg(string(f.Kind)))
 	}
@@ -68,5 +78,5 @@ func build(userID string, f domain.Filter) (s *spec, orderBy string) {
 		s.where("(r.search @@ websearch_to_tsquery('simple', " + q + ") OR r.search_text ILIKE " + like + ")")
 		orderBy = "(r.title ILIKE " + like + ") DESC, ts_rank(r.search, websearch_to_tsquery('simple', " + q + ")) DESC, " + orderBy
 	}
-	return s, " ORDER BY " + orderBy + ", r.id"
+	return " ORDER BY " + orderBy + ", r.id"
 }

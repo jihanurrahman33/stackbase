@@ -12,7 +12,15 @@ export function ProfileForm({ user }: { user: User }) {
   return (
     <form action={action} className="space-y-4">
       <TextField label="Name" name="name" defaultValue={state.values?.name ?? user.name} error={state.fields?.name} required />
-      <TextField label="Email" value={user.email} readOnly disabled />
+      <TextField
+        label="Username"
+        name="username"
+        defaultValue={state.values?.username ?? user.username}
+        error={state.fields?.username}
+        hint="Shown on anything you publish and on forks of it."
+        required
+      />
+      <TextField label="Email" value={user.email} readOnly disabled hint="Never shown to others." />
       <FormMessage state={state} />
       <SubmitButton>Save profile</SubmitButton>
     </form>
