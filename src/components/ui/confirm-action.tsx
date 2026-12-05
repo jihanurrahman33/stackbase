@@ -9,12 +9,14 @@ type Props = {
   title: string;
   description: string;
   confirmLabel: string;
-  action: () => Promise<void>;
+  action: (form: FormData) => Promise<void>;
+  /** Extra inputs submitted with the confirmation. */
+  fields?: ReactNode;
   tone?: "danger" | "primary";
 };
 
 /** A consequential action behind a native modal dialog (focus trap and Esc included). */
-export function ConfirmAction({ trigger, title, description, confirmLabel, action, tone = "danger" }: Props) {
+export function ConfirmAction({ trigger, title, description, confirmLabel, action, fields, tone = "danger" }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   return (
     <>
@@ -27,17 +29,18 @@ export function ConfirmAction({ trigger, title, description, confirmLabel, actio
       >
         <h2 className="text-lg font-semibold">{title}</h2>
         <p className="text-muted mt-2 text-sm">{description}</p>
-        <div className="mt-6 flex justify-end gap-2">
-          <Button variant="secondary" size="sm" onClick={() => dialog.current?.close()}>
-            Cancel
-          </Button>
-          {/* Close first, so the dialog does not linger over the updated page. */}
-          <form action={action} onSubmit={() => setTimeout(() => dialog.current?.close(), 0)}>
+        {/* Close first, so the dialog does not linger over the updated page. */}
+        <form action={action} onSubmit={() => setTimeout(() => dialog.current?.close(), 0)}>
+          {fields && <div className="mt-4 space-y-2 text-sm">{fields}</div>}
+          <div className="mt-6 flex justify-end gap-2">
+            <Button variant="secondary" size="sm" onClick={() => dialog.current?.close()}>
+              Cancel
+            </Button>
             <SubmitButton variant={tone} size="sm">
               {confirmLabel}
             </SubmitButton>
-          </form>
-        </div>
+          </div>
+        </form>
       </dialog>
     </>
   );

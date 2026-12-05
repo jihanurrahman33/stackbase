@@ -25,15 +25,18 @@ const collectionSelect = `SELECT c.id, c.user_id, c.name, c.description,
 		WHERE cr.collection_id = c.id AND r.visibility = 'public'),
 	c.created_at, c.updated_at, c.visibility, c.published_at, u.username, u.name,
 	c.forked_at, coalesce(fu.username, ''), coalesce(src.id::text, ''), coalesce(src.name, ''),
-	(SELECT count(*) FROM collections f WHERE f.forked_from = c.id) AS fork_count` + collectionFrom
+	(SELECT count(*) FROM collections f WHERE f.forked_from = c.id) AS fork_count,
+	c.removed_at, c.removal_reason` + collectionFrom
 
 func scanCollection(row pgx.Row) (domain.Collection, error) {
 	var c domain.Collection
-	var forkedAt *time.Time
+	var forkedAt, removedAt *time.Time
+	var removalReason string
 	var origin domain.ForkOrigin
 	err := row.Scan(&c.ID, &c.UserID, &c.Name, &c.Description, &c.ItemCount, &c.PublicItemCount,
 		&c.CreatedAt, &c.UpdatedAt, &c.Visibility, &c.PublishedAt, &c.Author.Username, &c.Author.Name,
-		&forkedAt, &origin.Username, &origin.SourceID, &origin.Title, &c.ForkCount)
+		&forkedAt, &origin.Username, &origin.SourceID, &origin.Title, &c.ForkCount, &removedAt, &removalReason)
+	c.Removal = removal(removedAt, removalReason)
 	if forkedAt != nil {
 		origin.At = *forkedAt
 		c.ForkedFrom = &origin

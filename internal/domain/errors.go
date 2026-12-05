@@ -13,6 +13,7 @@ const (
 	CodeNotFound     Code = "not_found"
 	CodeConflict     Code = "conflict"
 	CodeRateLimited  Code = "rate_limited"
+	CodeForbidden    Code = "forbidden"
 )
 
 // Error is a failure that is safe to show to the person using the product.
@@ -31,6 +32,7 @@ func (e *Error) Is(target error) bool {
 }
 
 var (
+	ErrForbidden    = &Error{Code: CodeForbidden, Message: "You are not allowed to do that."}
 	ErrNotFound     = &Error{Code: CodeNotFound, Message: "That item does not exist, or it is not yours."}
 	ErrUnauthorized = &Error{Code: CodeUnauthorized, Message: "Please sign in to continue."}
 	ErrRateLimited  = &Error{Code: CodeRateLimited, Message: "Too many attempts. Wait a few minutes and try again."}

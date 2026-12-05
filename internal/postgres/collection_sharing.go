@@ -24,7 +24,7 @@ func (repo Collections) SetVisibility(ctx context.Context, userID, id string, v 
 		}
 		_, err := tx.Exec(ctx, `UPDATE resources r SET visibility = 'public', published_at = coalesce(r.published_at, now())
 			FROM collection_resources cr
-			WHERE cr.resource_id = r.id AND cr.collection_id = $1 AND r.user_id = $2 AND r.visibility <> 'public'`, id, userID)
+			WHERE cr.resource_id = r.id AND cr.collection_id = $1 AND r.user_id = $2 AND r.visibility <> 'public' AND r.removed_at IS NULL`, id, userID)
 		return err
 	})
 }

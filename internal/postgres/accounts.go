@@ -42,19 +42,20 @@ type Users struct{ DB *pgxpool.Pool }
 
 func (u Users) Create(ctx context.Context, user *domain.User) error {
 	err := u.DB.QueryRow(ctx,
-		`INSERT INTO users (name, username, email, password_hash) VALUES ($1, $2, $3, $4) RETURNING id, created_at`,
-		user.Name, user.Username, user.Email, user.PasswordHash).Scan(&user.ID, &user.CreatedAt)
+		`INSERT INTO users (name, username, email, password_hash) VALUES ($1, $2, $3, $4) RETURNING id, created_at, role`,
+		user.Name, user.Username, user.Email, user.PasswordHash).Scan(&user.ID, &user.CreatedAt, &user.Role)
 	if isUniqueViolation(err) {
 		return domain.Conflict("email", "An account with this email already exists.")
 	}
 	return err
 }
 
-const userColumns = "u.id, u.name, u.username, u.email, u.password_hash, u.created_at"
+const userColumns = "u.id, u.name, u.username, u.email, u.password_hash, u.created_at, u.role, u.publishing_suspended_at IS NOT NULL"
 
 func scanUser(row pgx.Row) (*domain.User, error) {
 	var user domain.User
-	if err := row.Scan(&user.ID, &user.Name, &user.Username, &user.Email, &user.PasswordHash, &user.CreatedAt); err != nil {
+	if err := row.Scan(&user.ID, &user.Name, &user.Username, &user.Email, &user.PasswordHash, &user.CreatedAt,
+		&user.Role, &user.PublishingSuspended); err != nil {
 		return nil, translate(err)
 	}
 	return &user, nil

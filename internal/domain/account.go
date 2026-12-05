@@ -7,12 +7,15 @@ import (
 
 // User owns a private library.
 type User struct {
-	ID           string    `json:"id"`
-	Name         string    `json:"name"`
-	Username     string    `json:"username"`
-	Email        string    `json:"email"`
-	PasswordHash string    `json:"-"`
-	CreatedAt    time.Time `json:"createdAt"`
+	ID           string `json:"id"`
+	Name         string `json:"name"`
+	Username     string `json:"username"`
+	Email        string `json:"email"`
+	PasswordHash string `json:"-"`
+	Role         Role   `json:"role"`
+	// PublishingSuspended stops an account from making anything public.
+	PublishingSuspended bool      `json:"publishingSuspended"`
+	CreatedAt           time.Time `json:"createdAt"`
 }
 
 // NormalizeEmail makes addresses comparable.
@@ -39,6 +42,8 @@ type Collection struct {
 	// ForkedFrom is nil for original work.
 	ForkedFrom *ForkOrigin `json:"forkedFrom"`
 	ForkCount  int         `json:"forkCount"`
+	// Removal is set after a moderator took this out of public view.
+	Removal *Removal `json:"removal"`
 }
 
 // Anonymize hides how much of a published collection is still private.

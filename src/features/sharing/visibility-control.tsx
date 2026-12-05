@@ -3,11 +3,14 @@ import Link from "next/link";
 import { ConfirmAction } from "@/components/ui/confirm-action";
 import { SubmitButton } from "@/components/ui/submit-button";
 import type { Resource } from "@/lib/api/types";
+import { publishingBlock } from "../moderation/publishing-block";
 import { setVisibility } from "./actions";
 
 /** Publishing asks first, because it cannot take back copies others have made. */
-export function VisibilityControl({ resource }: { resource: Resource }) {
+export async function VisibilityControl({ resource }: { resource: Resource }) {
   const isPublic = resource.visibility === "public";
+  const blocked = !isPublic && (await publishingBlock(resource.removal));
+  if (blocked) return blocked;
   return (
     <div className="bg-sunken mb-8 flex flex-wrap items-center gap-3 rounded-lg px-4 py-3">
       {isPublic ? <Globe className="text-accent size-4" aria-hidden /> : <Lock className="text-muted size-4" aria-hidden />}

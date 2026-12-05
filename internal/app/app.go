@@ -33,6 +33,10 @@ func Wire(pool *pgxpool.Pool) *httpapi.API {
 			}),
 			AppURL: publicURL(),
 		},
+		Moderation: &application.Moderation{
+			Reports: postgres.Reports{DB: pool},
+			Limiter: postgres.RateLimiter{DB: pool},
+		},
 		Library: &application.Library{
 			Resources:   postgres.Resources{DB: pool},
 			Collections: postgres.Collections{DB: pool},

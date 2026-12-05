@@ -4,12 +4,15 @@ import { ConfirmAction } from "@/components/ui/confirm-action";
 import { SubmitButton } from "@/components/ui/submit-button";
 import type { Collection } from "@/lib/api/types";
 import { plural } from "@/lib/format";
+import { publishingBlock } from "../moderation/publishing-block";
 import { setCollectionVisibility } from "./actions";
 
 const warning = "Anyone, signed in or not, will be able to read them, including your notes. Check for keys, passwords and internal addresses.";
 
-export function CollectionVisibility({ collection }: { collection: Collection }) {
+export async function CollectionVisibility({ collection }: { collection: Collection }) {
   const isPublic = collection.visibility === "public";
+  const blocked = !isPublic && (await publishingBlock(collection.removal));
+  if (blocked) return blocked;
   const hidden = collection.itemCount - collection.publicItemCount;
   const publish = setCollectionVisibility.bind(null, collection.id, "public");
 

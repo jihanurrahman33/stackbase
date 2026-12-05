@@ -3,6 +3,7 @@ import Link from "next/link";
 import { AsyncSection } from "@/components/ui/async-section";
 import { DetailSkeleton } from "@/components/ui/shimmer";
 import { PageHeader } from "@/components/ui/surface";
+import { ReportControl } from "@/features/moderation/report-control";
 import { forkCollection } from "@/features/sharing/actions";
 import { FeedView } from "@/features/sharing/feed-view";
 import { ForkAction } from "@/features/sharing/fork-action";
@@ -43,6 +44,7 @@ async function Shared({ params, searchParams }: PageProps<"/feed/collections/[id
         {collection.forkedFrom && <ForkCredit origin={collection.forkedFrom} base="/feed/collections" />}
       </div>
       <FeedView path={`/feed/collections/${collection.id}`} searchParams={searchParams} fixed={{ collection: collection.id }} />
+      <ReportControl targetType="collection" targetId={collection.id} author={author.username} />
     </>
   );
 }

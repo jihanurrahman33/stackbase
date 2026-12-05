@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { AppNav, NavList } from "@/components/layout/app-nav";
 import { Logo } from "@/components/layout/logo";
@@ -10,7 +11,16 @@ import { getUser } from "@/lib/api/queries";
 
 async function Account() {
   const user = await getUser();
-  return <span className="max-w-40 truncate text-sm font-medium">{user.name}</span>;
+  return (
+    <div className="flex items-center gap-4 text-sm font-medium">
+      {user.role === "moderator" && (
+        <Link href="/moderation" className="underline underline-offset-4">
+          Moderation
+        </Link>
+      )}
+      <span className="hidden max-w-40 truncate lg:block">{user.name}</span>
+    </div>
+  );
 }
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
@@ -27,7 +37,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               <CommandPalette />
             </div>
             <div className="ml-auto flex items-center gap-3">
-              <div className="hidden lg:block">
+              <div>
                 <SectionBoundary title="Account unavailable">
                   <Suspense fallback={<span className="block h-4 w-20 rounded bg-white/20" />}>
                     <Account />

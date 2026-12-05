@@ -4,7 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { getSessionToken } from "@/lib/session";
 import { api, ApiError } from "./client";
 import { LIBRARY_TAG } from "./tags";
-import type { Collection, Dashboard, Facets, Kind, Page, Profile, Resource, User } from "./types";
+import type { Author, Collection, Dashboard, Facets, Kind, Page, Profile, Report, Resource, User } from "./types";
 
 type Result<T> = { ok: true; data: T } | { ok: false; status: number; message: string };
 
@@ -75,6 +75,9 @@ export const getPublicCollections = (filter: ResourceFilter) =>
 export const getPublicCollection = (id: string) => query<Collection>(`/public/collections/${encodeURIComponent(id)}`);
 export const getPublicCollectionItems = (id: string, filter: ResourceFilter) =>
   query<Page<Resource>>(`/public/collections/${encodeURIComponent(id)}/resources?${toSearchParams(filter)}`);
+export const getReports = (status: "open" | "resolved", page: number) =>
+  query<Page<Report>>(`/moderation/reports?status=${status}&page=${page}`);
+export const getSuspended = () => query<Author[] | null>("/moderation/suspended").then((list) => list ?? []);
 export const getProfile = (username: string) => query<Profile>(`/public/users/${encodeURIComponent(username)}`);
 export const getResources = (filter: ResourceFilter) => query<Page<Resource>>(`/resources?${toSearchParams(filter)}`);
 export const getResource = (id: string) => query<Resource>(`/resources/${encodeURIComponent(id)}`);

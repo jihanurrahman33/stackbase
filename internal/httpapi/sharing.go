@@ -40,7 +40,7 @@ func (a *API) setVisibility(w http.ResponseWriter, r *http.Request, who identity
 	if err := decode(w, r, &in); err != nil {
 		return err
 	}
-	return noContent(w, a.Library.SetVisibility(r.Context(), who.user.ID, r.PathValue("id"), in.Visibility))
+	return noContent(w, a.Library.SetVisibility(r.Context(), who.user, r.PathValue("id"), in.Visibility))
 }
 
 func (a *API) fork(w http.ResponseWriter, r *http.Request, who identity) error {

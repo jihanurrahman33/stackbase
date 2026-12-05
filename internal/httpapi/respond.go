@@ -24,6 +24,7 @@ var statuses = map[domain.Code]int{
 	domain.CodeNotFound:     http.StatusNotFound,
 	domain.CodeConflict:     http.StatusConflict,
 	domain.CodeRateLimited:  http.StatusTooManyRequests,
+	domain.CodeForbidden:    http.StatusForbidden,
 }
 
 func writeJSON(w http.ResponseWriter, status int, v any) {

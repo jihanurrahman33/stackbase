@@ -31,19 +31,21 @@ const resourceColumns = `r.id, r.user_id, r.kind, r.title, r.description, r.tags
 	coalesce(n.body, ''),
 	r.visibility, r.published_at, u.username, u.name,
 	r.forked_at, coalesce(fu.username, ''), coalesce(src.id::text, ''), coalesce(src.title, ''),
-	(SELECT count(*) FROM resources f WHERE f.forked_from = r.id) AS fork_count`
+	(SELECT count(*) FROM resources f WHERE f.forked_from = r.id) AS fork_count,
+	r.removed_at, r.removal_reason`
 
 // scanResource rebuilds the kind-specific details from the joined row.
 func scanResource(row pgx.Row, extra ...any) (*domain.Resource, error) {
 	var r domain.Resource
 	var language, code, url, category, notes, body string
-	var forkedAt *time.Time
+	var forkedAt, removedAt *time.Time
+	var removalReason string
 	var origin domain.ForkOrigin
 	dest := append([]any{&r.ID, &r.UserID, &r.Kind, &r.Title, &r.Description, &r.Tags, &r.Favorite,
 		&r.CreatedAt, &r.UpdatedAt, &r.LastAccessedAt,
 		&language, &code, &url, &category, &notes, &body,
 		&r.Visibility, &r.PublishedAt, &r.Author.Username, &r.Author.Name,
-		&forkedAt, &origin.Username, &origin.SourceID, &origin.Title, &r.ForkCount}, extra...)
+		&forkedAt, &origin.Username, &origin.SourceID, &origin.Title, &r.ForkCount, &removedAt, &removalReason}, extra...)
 	if err := row.Scan(dest...); err != nil {
 		return nil, translate(err)
 	}
@@ -64,6 +66,7 @@ func scanResource(row pgx.Row, extra ...any) (*domain.Resource, error) {
 		origin.At = *forkedAt
 		r.ForkedFrom = &origin
 	}
+	r.Removal = removal(removedAt, removalReason)
 	return &r, nil
 }
 
