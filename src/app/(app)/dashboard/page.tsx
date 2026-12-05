@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AsyncSection } from "@/components/ui/async-section";
-import { buttonClass } from "@/components/ui/button";
 import { ListSkeleton, Shimmer } from "@/components/ui/shimmer";
-import { PageHeader } from "@/components/ui/surface";
 import { CollectionList } from "@/features/collections/collection-grid";
 import { Composition } from "@/features/dashboard/composition";
 import { ResourceRows } from "@/features/resources/components/resource-row";
-import { ALL_KINDS, KINDS, resourceHref } from "@/features/resources/kinds";
+import { DashboardHeader } from "@/features/dashboard/dashboard-header";
+import { KINDS, resourceHref } from "@/features/resources/kinds";
 import { getDashboard } from "@/lib/api/queries";
 import { cn } from "@/lib/cn";
 
@@ -68,14 +67,7 @@ async function Collections() {
 export default function DashboardPage() {
   return (
     <>
-      <PageHeader
-        title="Your stack"
-        actions={ALL_KINDS.map(({ slug, singular }, i) => (
-          <Link key={slug} href={`/${slug}/new`} className={buttonClass({ variant: i === 0 ? "primary" : "secondary", size: "sm" })}>
-            New {singular}
-          </Link>
-        ))}
-      />
+      <DashboardHeader current="mine" />
       <AsyncSection fallback={<Shimmer className="h-12" />} errorTitle="Totals did not load">
         <Contents />
       </AsyncSection>

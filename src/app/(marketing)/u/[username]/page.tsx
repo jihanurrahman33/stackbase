@@ -1,19 +1,40 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { buttonClass } from "@/components/ui/button";
 import { AsyncSection } from "@/components/ui/async-section";
 import { DetailSkeleton } from "@/components/ui/shimmer";
 import { PageHeader } from "@/components/ui/surface";
 import { CollectionList } from "@/features/collections/collection-grid";
 import { FeedView } from "@/features/sharing/feed-view";
-import { getProfile, getPublicCollections } from "@/lib/api/queries";
+import { getOptionalUser, getProfile, getPublicCollections } from "@/lib/api/queries";
 import { formatDate, plural } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Developer" };
+
+/** Tells people looking at their own profile what others can and cannot see. */
+async function OwnerNotice({ username }: { username: string }) {
+  if ((await getOptionalUser())?.username !== username) return null;
+  return (
+    <div className="bg-sunken mb-8 flex flex-wrap items-center gap-3 rounded-lg px-4 py-3 text-sm">
+      <p className="min-w-0 flex-1 basis-64">
+        <strong>This is your profile as others see it.</strong> Only items and collections you made public appear here.
+      </p>
+      <Link href="/settings" className={buttonClass({ variant: "secondary", size: "sm" })}>
+        Edit profile
+      </Link>
+      <Link href="/dashboard" className={buttonClass({ size: "sm" })}>
+        Go to dashboard
+      </Link>
+    </div>
+  );
+}
 
 async function Author({ params, searchParams }: PageProps<"/u/[username]">) {
   const profile = await getProfile((await params).username);
   const collections = await getPublicCollections({ author: profile.username, pageSize: 50 });
   return (
     <>
+      <OwnerNotice username={profile.username} />
       <PageHeader
         title={profile.name}
         description={`@${profile.username}, here since ${formatDate(profile.joinedAt)}. ${plural(profile.publicCount, "published item")}.`}

@@ -1,26 +1,15 @@
-import Link from "next/link";
 import { Suspense } from "react";
 import { AppNav, NavList } from "@/components/layout/app-nav";
 import { Logo } from "@/components/layout/logo";
 import { ThemeToggle } from "@/components/layout/theme";
 import { SectionBoundary } from "@/components/ui/error-panel";
-import { SubmitButton } from "@/components/ui/submit-button";
-import { logout } from "@/features/auth/actions";
+import { UserMenu } from "@/features/auth/user-menu";
 import { CommandPalette } from "@/features/search/command-palette";
 import { getUser } from "@/lib/api/queries";
 
 async function Account() {
   const user = await getUser();
-  return (
-    <div className="flex items-center gap-4 text-sm font-medium">
-      {user.role === "moderator" && (
-        <Link href="/moderation" className="underline underline-offset-4">
-          Moderation
-        </Link>
-      )}
-      <span className="hidden max-w-40 truncate lg:block">{user.name}</span>
-    </div>
-  );
+  return <UserMenu name={user.name} username={user.username} moderator={user.role === "moderator"} />;
 }
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
@@ -36,19 +25,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             <div className="order-last w-full md:order-none md:w-auto md:flex-1">
               <CommandPalette />
             </div>
-            <div className="ml-auto flex items-center gap-3">
-              <div>
-                <SectionBoundary title="Account unavailable">
-                  <Suspense fallback={<span className="block h-4 w-20 rounded bg-white/20" />}>
-                    <Account />
-                  </Suspense>
-                </SectionBoundary>
-              </div>
-              <form action={logout}>
-                <SubmitButton variant="onBrand" size="sm">
-                  Sign out
-                </SubmitButton>
-              </form>
+            <div className="ml-auto">
+              <SectionBoundary title="Account unavailable">
+                <Suspense fallback={<span className="block size-10 rounded-full bg-white/20" />}>
+                  <Account />
+                </Suspense>
+              </SectionBoundary>
             </div>
           </div>
           <nav aria-label="Library">
