@@ -6,7 +6,7 @@ Live: https://stackbase-wheat.vercel.app
 
 ## Stack
 
-- **Next.js 16.5**: Cache Components, Partial Prefetching, `use cache: private`, Server Actions with `updateTag`, `proxy.ts`, `catchError`, View Transitions, `<Link prefetch="navigation">`, `ensureStatic`
+- **Next.js 16.5**: Cache Components, Partial Prefetching, `use cache: private`, Server Actions with `updateTag`, `proxy.ts`, `catchError`, View Transitions, `<Link prefetch="navigation">`
 - **Experimental**: Go route handlers (`route.go`), Rust React Compiler, `useOffline`, Request Insights
 - **Go** (`net/http`, pgx) and **Neon Postgres**
 
@@ -50,6 +50,8 @@ go mod download
 export DATABASE_URL='postgres://…'
 pnpm db:migrate
 pnpm dev
+# optional: fill an empty account with sample content
+go run ./cmd/seed -email you@example.com
 ```
 
 ## Environment variables
