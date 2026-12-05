@@ -4,6 +4,7 @@ import "net/http"
 
 type credentials struct {
 	Name     string `json:"name"`
+	Username string `json:"username"`
 	Email    string `json:"email"`
 	Password string `json:"password"`
 }
@@ -79,7 +80,7 @@ func (a *API) updateProfile(w http.ResponseWriter, r *http.Request, who identity
 	if err := decode(w, r, &in); err != nil {
 		return err
 	}
-	if err := a.Auth.Rename(r.Context(), who.user, in.Name); err != nil {
+	if err := a.Auth.UpdateProfile(r.Context(), who.user, in.Name, in.Username); err != nil {
 		return err
 	}
 	writeJSON(w, http.StatusOK, who.user)

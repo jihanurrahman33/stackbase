@@ -10,7 +10,7 @@ import { clearSession } from "@/lib/session";
 
 export async function updateProfile(_: FormState, form: FormData): Promise<FormState> {
   const state = await submit(form, async () => {
-    await api("/me", { method: "PATCH", body: { name: text(form, "name") } });
+    await api("/me", { method: "PATCH", body: { name: text(form, "name"), username: text(form, "username") } });
     return "Profile saved.";
   });
   if (state.ok) {

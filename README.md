@@ -40,6 +40,10 @@ Browser → Next.js (Server Components, Server Actions)
 | Compound components | `FilterBar` |
 | Observer | theme store with `useSyncExternalStore` |
 
+## Sharing and forks
+
+Everything is private until its owner chooses **Make public**. Public items appear on `/feed` and on the author's page (`/u/username`), readable without an account. **Fork** copies an item into your library as private, once per person, and keeps a "Forked from @author / title" credit. If the original is unpublished the title is hidden; if the account is deleted the credit says so. Emails, favorites and view history are never exposed. There is no reporting or moderation tooling yet.
+
 ## Run locally
 
 Needs Node 24+, pnpm, Go 1.27+ and a Postgres database.

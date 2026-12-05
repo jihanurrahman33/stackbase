@@ -42,6 +42,13 @@ func (a *API) Router() http.Handler {
 	mux.Handle("DELETE "+v1+"/me", a.private(a.deleteAccount))
 	mux.Handle("PUT "+v1+"/me/password", a.private(a.changePassword))
 
+	// Anyone may read what owners have published.
+	mux.Handle("GET "+v1+"/public/resources", handler(a.feed))
+	mux.Handle("GET "+v1+"/public/resources/{id}", handler(a.publicResource))
+	mux.Handle("GET "+v1+"/public/users/{username}", handler(a.profile))
+	mux.Handle("PUT "+v1+"/resources/{id}/visibility", a.private(a.setVisibility))
+	mux.Handle("POST "+v1+"/resources/{id}/fork", a.private(a.fork))
+
 	mux.Handle("GET "+v1+"/dashboard", a.private(a.dashboard))
 	mux.Handle("GET "+v1+"/facets", a.private(a.facets))
 

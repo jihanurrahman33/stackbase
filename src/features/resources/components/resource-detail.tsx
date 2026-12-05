@@ -11,6 +11,8 @@ import { getCollections, getMemberships } from "@/lib/api/queries";
 import type { Resource } from "@/lib/api/types";
 import { formatDate } from "@/lib/format";
 import { deleteResource } from "../actions";
+import { ForkCredit } from "../../sharing/fork-credit";
+import { VisibilityControl } from "../../sharing/visibility-control";
 import { KINDS, resourceHref } from "../kinds";
 import { CodeBlock } from "./code-block";
 import { CollectionPicker } from "./collection-picker";
@@ -18,7 +20,7 @@ import { FavoriteButton } from "./favorite-button";
 import { Markdown } from "./markdown";
 import { TrackView } from "./track-view";
 
-function Body({ resource }: { resource: Resource }) {
+export function ResourceBody({ resource, untrusted }: { resource: Resource; untrusted?: boolean }) {
   switch (resource.kind) {
     case "snippet":
       return (
@@ -30,7 +32,7 @@ function Body({ resource }: { resource: Resource }) {
       return (
         <div className="space-y-4">
           <div className="border-line bg-surface flex flex-wrap items-center gap-3 rounded-lg border p-4">
-            <a href={resource.details.url} target="_blank" rel="noopener noreferrer" className="text-accent min-w-0 flex-1 font-mono text-sm break-all underline">
+            <a href={resource.details.url} target="_blank" rel={untrusted ? "nofollow ugc noopener noreferrer" : "noopener noreferrer"} className="text-accent min-w-0 flex-1 font-mono text-sm break-all underline">
               {resource.details.url}
               <ExternalLink className="ml-1 inline size-3.5" aria-label="opens in a new tab" />
             </a>
@@ -40,7 +42,7 @@ function Body({ resource }: { resource: Resource }) {
         </div>
       );
     case "note":
-      return <Markdown>{resource.details.body}</Markdown>;
+      return <Markdown untrusted={untrusted}>{resource.details.body}</Markdown>;
   }
 }
 
@@ -81,8 +83,14 @@ export function ResourceDetail({ resource }: { resource: Resource }) {
           </>
         }
       />
+      {resource.forkedFrom && (
+        <div className="-mt-5 mb-6">
+          <ForkCredit origin={resource.forkedFrom} />
+        </div>
+      )}
+      <VisibilityControl resource={resource} />
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_15rem]">
-        <Body resource={resource} />
+        <ResourceBody resource={resource} />
         <aside className="space-y-6 text-sm">
           <section>
             <h2 className="mb-2 text-sm font-semibold">Tags</h2>

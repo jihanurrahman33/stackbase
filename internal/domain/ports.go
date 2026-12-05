@@ -10,7 +10,8 @@ type UserRepository interface {
 	Create(ctx context.Context, u *User) error
 	ByEmail(ctx context.Context, email string) (*User, error)
 	ByID(ctx context.Context, id string) (*User, error)
-	UpdateName(ctx context.Context, id, name string) error
+	UpdateProfile(ctx context.Context, id, name, username string) error
+	Profile(ctx context.Context, username string) (*Profile, error)
 	UpdatePassword(ctx context.Context, id, hash string) error
 	Delete(ctx context.Context, id string) error
 }
@@ -42,6 +43,13 @@ type ResourceRepository interface {
 	MarkAccessed(ctx context.Context, userID, id string) error
 	Facets(ctx context.Context, userID string, kind Kind) (Facets, error)
 	Counts(ctx context.Context, userID string) (Counts, error)
+	SetVisibility(ctx context.Context, userID, id string, v Visibility) error
+	// Public and ListPublic only ever return public resources.
+	Public(ctx context.Context, id string) (*Resource, error)
+	ListPublic(ctx context.Context, f Filter) (Page, error)
+	// Fork copies a public resource into userID's library, once. It returns the
+	// id of the copy and whether this call made it.
+	Fork(ctx context.Context, userID, sourceID string) (string, bool, error)
 }
 
 // CollectionRepository persists collections and their membership.

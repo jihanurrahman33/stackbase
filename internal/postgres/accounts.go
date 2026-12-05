@@ -42,19 +42,19 @@ type Users struct{ DB *pgxpool.Pool }
 
 func (u Users) Create(ctx context.Context, user *domain.User) error {
 	err := u.DB.QueryRow(ctx,
-		`INSERT INTO users (name, email, password_hash) VALUES ($1, $2, $3) RETURNING id, created_at`,
-		user.Name, user.Email, user.PasswordHash).Scan(&user.ID, &user.CreatedAt)
+		`INSERT INTO users (name, username, email, password_hash) VALUES ($1, $2, $3, $4) RETURNING id, created_at`,
+		user.Name, user.Username, user.Email, user.PasswordHash).Scan(&user.ID, &user.CreatedAt)
 	if isUniqueViolation(err) {
 		return domain.Conflict("email", "An account with this email already exists.")
 	}
 	return err
 }
 
-const userColumns = "u.id, u.name, u.email, u.password_hash, u.created_at"
+const userColumns = "u.id, u.name, u.username, u.email, u.password_hash, u.created_at"
 
 func scanUser(row pgx.Row) (*domain.User, error) {
 	var user domain.User
-	if err := row.Scan(&user.ID, &user.Name, &user.Email, &user.PasswordHash, &user.CreatedAt); err != nil {
+	if err := row.Scan(&user.ID, &user.Name, &user.Username, &user.Email, &user.PasswordHash, &user.CreatedAt); err != nil {
 		return nil, translate(err)
 	}
 	return &user, nil
@@ -68,8 +68,23 @@ func (u Users) ByID(ctx context.Context, id string) (*domain.User, error) {
 	return scanUser(u.DB.QueryRow(ctx, "SELECT "+userColumns+" FROM users u WHERE u.id = $1", id))
 }
 
-func (u Users) UpdateName(ctx context.Context, id, name string) error {
-	return affected(u.DB.Exec(ctx, "UPDATE users SET name = $2, updated_at = now() WHERE id = $1", id, name))
+func (u Users) UpdateProfile(ctx context.Context, id, name, username string) error {
+	err := affected(u.DB.Exec(ctx, "UPDATE users SET name = $2, username = $3, updated_at = now() WHERE id = $1", id, name, username))
+	if isUniqueViolation(err) {
+		return domain.Conflict("username", "That username is taken.")
+	}
+	return err
+}
+
+func (u Users) Profile(ctx context.Context, username string) (*domain.Profile, error) {
+	var p domain.Profile
+	err := u.DB.QueryRow(ctx, `SELECT u.username, u.name, u.created_at,
+		(SELECT count(*) FROM resources r WHERE r.user_id = u.id AND r.visibility = 'public')
+		FROM users u WHERE u.username = $1`, username).Scan(&p.Username, &p.Name, &p.JoinedAt, &p.PublicCount)
+	if err != nil {
+		return nil, translate(err)
+	}
+	return &p, nil
 }
 
 func (u Users) UpdatePassword(ctx context.Context, id, hash string) error {

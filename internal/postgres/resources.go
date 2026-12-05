@@ -3,6 +3,7 @@ package postgres
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -13,7 +14,12 @@ import (
 // Resources implements domain.ResourceRepository.
 type Resources struct{ DB *pgxpool.Pool }
 
+// The source join only matches public originals, so a private title never leaks
+// into somebody else's fork.
 const resourceFrom = ` FROM resources r
+	JOIN users u ON u.id = r.user_id
+	LEFT JOIN users fu ON fu.id = r.forked_from_user
+	LEFT JOIN resources src ON src.id = r.forked_from AND src.visibility = 'public'
 	LEFT JOIN snippets s ON s.resource_id = r.id
 	LEFT JOIN bookmarks b ON b.resource_id = r.id
 	LEFT JOIN notes n ON n.resource_id = r.id`
@@ -22,15 +28,22 @@ const resourceColumns = `r.id, r.user_id, r.kind, r.title, r.description, r.tags
 	r.created_at, r.updated_at, r.last_accessed_at,
 	coalesce(s.language, ''), coalesce(s.code, ''),
 	coalesce(b.url, ''), coalesce(b.category, n.category, ''), coalesce(b.notes, ''),
-	coalesce(n.body, '')`
+	coalesce(n.body, ''),
+	r.visibility, r.published_at, u.username, u.name,
+	r.forked_at, coalesce(fu.username, ''), coalesce(src.id::text, ''), coalesce(src.title, ''),
+	(SELECT count(*) FROM resources f WHERE f.forked_from = r.id) AS fork_count`
 
 // scanResource rebuilds the kind-specific details from the joined row.
 func scanResource(row pgx.Row, extra ...any) (*domain.Resource, error) {
 	var r domain.Resource
 	var language, code, url, category, notes, body string
+	var forkedAt *time.Time
+	var origin domain.ForkOrigin
 	dest := append([]any{&r.ID, &r.UserID, &r.Kind, &r.Title, &r.Description, &r.Tags, &r.Favorite,
 		&r.CreatedAt, &r.UpdatedAt, &r.LastAccessedAt,
-		&language, &code, &url, &category, &notes, &body}, extra...)
+		&language, &code, &url, &category, &notes, &body,
+		&r.Visibility, &r.PublishedAt, &r.Author.Username, &r.Author.Name,
+		&forkedAt, &origin.Username, &origin.ResourceID, &origin.Title, &r.ForkCount}, extra...)
 	if err := row.Scan(dest...); err != nil {
 		return nil, translate(err)
 	}
@@ -47,6 +60,10 @@ func scanResource(row pgx.Row, extra ...any) (*domain.Resource, error) {
 		d.Category, d.Body = category, body
 	}
 	r.Details = details
+	if forkedAt != nil {
+		origin.At = *forkedAt
+		r.ForkedFrom = &origin
+	}
 	return &r, nil
 }
 
@@ -109,8 +126,13 @@ func (repo Resources) Get(ctx context.Context, userID, id string) (*domain.Resou
 }
 
 func (repo Resources) List(ctx context.Context, userID string, f domain.Filter) (domain.Page, error) {
+	return repo.page(ctx, owned(userID), f)
+}
+
+// page runs one filtered, paginated listing inside a scope.
+func (repo Resources) page(ctx context.Context, where *spec, f domain.Filter) (domain.Page, error) {
 	page := domain.Page{Items: []domain.Resource{}, Page: f.Page, PageSize: f.PageSize}
-	where, orderBy := build(userID, f)
+	orderBy := build(where, f)
 
 	// Every argument registered by build is referenced in WHERE, so the count
 	// and the page query can share the list.

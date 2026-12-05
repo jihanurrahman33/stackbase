@@ -42,6 +42,7 @@ func readFilter(r *http.Request) domain.Filter {
 		Language:     q.Get("language"),
 		Category:     q.Get("category"),
 		Tag:          q.Get("tag"),
+		Author:       q.Get("author"),
 		CollectionID: q.Get("collection"),
 		FavoriteOnly: q.Get("favorite") == "true",
 		Sort:         domain.Sort(q.Get("sort")),
