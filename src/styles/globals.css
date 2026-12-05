@@ -1,0 +1,124 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-pine: var(--pine);
+  --color-ochre: var(--ochre);
+  --color-danger: var(--danger);
+  --font-display: var(--font-bricolage), ui-sans-serif, sans-serif;
+  --font-sans: var(--font-plex-sans), ui-sans-serif, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+}
+
+@layer base {
+  body {
+    @apply bg-paper text-ink font-sans antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display tracking-tight;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--accent) 25%, transparent);
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* Loading placeholder with a moving highlight. */
+@utility shimmer {
+  background: linear-gradient(100deg, var(--sunken) 35%, var(--line) 50%, var(--sunken) 65%);
+  background-size: 250% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+
+/* Ruled-paper backdrop used on the marketing and sign-in pages. */
+@utility ruled {
+  background-image: linear-gradient(var(--line) 1px, transparent 1px);
+  background-size: 100% 2rem;
+}
+
+/* Shiki emits both themes as variables; pick one per colour scheme. */
+.shiki,
+.shiki span {
+  color: var(--shiki-light);
+}
+[data-theme="dark"] .shiki,
+[data-theme="dark"] .shiki span {
+  color: var(--shiki-dark);
+}
+
+.prose-note {
+  @apply max-w-[70ch] leading-7;
+}
+.prose-note :where(h1, h2, h3) {
+  @apply mt-6 mb-2 font-semibold;
+}
+.prose-note h1 {
+  @apply text-2xl;
+}
+.prose-note h2 {
+  @apply text-xl;
+}
+.prose-note :where(p, ul, ol, blockquote, pre, table) {
+  @apply my-3;
+}
+.prose-note ul {
+  @apply list-disc pl-6;
+}
+.prose-note ol {
+  @apply list-decimal pl-6;
+}
+.prose-note a {
+  @apply text-accent underline underline-offset-2;
+}
+.prose-note code {
+  @apply bg-sunken rounded px-1 py-0.5 font-mono text-[0.875em];
+}
+.prose-note pre {
+  @apply bg-sunken border-line overflow-x-auto rounded-md border p-4;
+}
+.prose-note pre code {
+  @apply bg-transparent p-0;
+}
+.prose-note blockquote {
+  @apply border-accent text-muted border-l-2 pl-4;
+}
+.prose-note :where(th, td) {
+  @apply border-line border px-3 py-1.5 text-left;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,36 +1,84 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Stackbase
 
-## Getting Started
+**Your knowledge. Your stack. One place.** A private developer knowledge hub for code snippets, bookmarks and Markdown notes, grouped into collections and searchable from one box.
 
-First, run the development server:
+Live: https://stackbase-wheat.vercel.app
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Stack
+
+- **Next.js 16.5**: Cache Components, Partial Prefetching, `use cache: private`, Server Actions with `updateTag`, `proxy.ts`, `catchError`, View Transitions, `<Link prefetch="navigation">`, `ensureStatic`
+- **Experimental**: Go route handlers (`route.go`), Rust React Compiler, `useOffline`, Request Insights
+- **Go** (`net/http`, pgx) and **Neon Postgres**
+
+> `route.go` is experimental and the Next.js docs do not recommend it for production yet. All HTTP logic lives in `internal/httpapi`, a plain `http.Handler`, so it can move to a standalone Go server if the experiment changes.
+
+## Architecture
+
+```
+Browser → Next.js (Server Components, Server Actions)
+            → src/lib/api        server-only data access, bearer token
+              → app/api/v1/[...path]/route.go
+                → internal/httpapi       routing, middleware, JSON
+                  → internal/application use cases
+                    → internal/domain    entities, rules, ports
+                    ← internal/postgres  adapters
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`internal/app` is the composition root. The web code is organised by feature in `src/features`, with shared pieces in `src/components`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Design patterns
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Pattern | Where |
+|---|---|
+| Repository | `domain/ports.go`, implemented in `internal/postgres` |
+| Dependency injection | `internal/app/app.go` |
+| Strategy | `domain.Details` per kind, mail providers, `readDetails` in the web actions |
+| Factory | `domain.NewDetails`, `mail.New` |
+| Decorator | HTTP middleware chain in `httpapi/middleware.go` |
+| Adapter | `route.go`, Postgres row mapping |
+| Specification / builder | `postgres/query.go` |
+| Compound components | `FilterBar` |
+| Observer | theme store with `useSyncExternalStore` |
 
-## Learn More
+## Run locally
 
-To learn more about Next.js, take a look at the following resources:
+Needs Node 24+, pnpm, Go 1.27+ and a Postgres database.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+pnpm install
+go mod download
+export DATABASE_URL='postgres://…'
+pnpm db:migrate
+pnpm dev
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Environment variables
 
-## Deploy on Vercel
+| Name | Required | Purpose |
+|---|---|---|
+| `DATABASE_URL` | yes | Postgres connection string |
+| `APP_URL` | no | Public URL used in emailed links (derived on Vercel) |
+| `RESEND_API_KEY` | for email | Enables password reset delivery |
+| `MAIL_FROM` | for email | Sender, e.g. `Stackbase <no-reply@yourdomain.com>` |
+| `MAIL_LOG` | no | `true` prints emails to the log. Local development only |
+| `API_BASE_URL` | no | Override where the web server reaches the API |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Turning on password reset email
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The flow is complete; it only needs a provider. Create a [Resend](https://resend.com) API key, verify a sending domain, set `RESEND_API_KEY` and `MAIL_FROM` in Vercel, and redeploy. Until then the request succeeds but nothing is sent, and the server logs an error. To use another provider, implement `domain.Mailer` in `internal/mail`.
+
+## Quality
+
+```bash
+pnpm lint && pnpm typecheck
+pnpm test:go          # set TEST_DATABASE_URL to include the API integration test
+pnpm build && pnpm test:e2e
+```
+
+## Deployment
+
+Vercel builds from `main`. `vercel.json` downloads Go modules, applies pending migrations, then runs `next build`. Previews use a separate Neon branch.
+
+## Not in this release
+
+Browser extension, GitHub import, export/backup, AI search, duplicate detection, public collections, knowledge graph.

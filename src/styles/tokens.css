@@ -1,0 +1,30 @@
+/* Field-notebook palette: warm paper, graphite ink, one rust accent. */
+:root {
+  color-scheme: light;
+  --paper: #f6f3ec;
+  --surface: #fffdf8;
+  --sunken: #ede8dc;
+  --line: #ddd6c6;
+  --ink: #1b1d1a;
+  --muted: #5f635a;
+  --accent: #ad3f17;
+  --accent-ink: #fffdf8;
+  --pine: #2f6b5e;
+  --ochre: #8a6410;
+  --danger: #a32222;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #141613;
+  --surface: #1c1f1b;
+  --sunken: #101210;
+  --line: #31362e;
+  --ink: #e9e6dc;
+  --muted: #a3a89b;
+  --accent: #f07a47;
+  --accent-ink: #1a0d06;
+  --pine: #6fbfa9;
+  --ochre: #dcb25a;
+  --danger: #ff8a80;
+}
