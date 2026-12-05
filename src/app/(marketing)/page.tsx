@@ -59,7 +59,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section aria-labelledby="find" className="bg-sunken">
+      <section id="how-it-works" aria-labelledby="find" className="bg-sunken">
         <div className="mx-auto max-w-6xl px-5 py-24">
           <h2 id="find" className="text-4xl font-extrabold sm:text-5xl">
             Then find it by any word you remember

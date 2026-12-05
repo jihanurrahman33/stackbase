@@ -34,6 +34,15 @@ test("a developer builds, searches and organises a library", async ({ page }) =>
   await page.goto("/login");
   await expect(page).toHaveURL(/\/dashboard/);
 
+  // Feed lives beside the library on the dashboard, and the profile is one click away.
+  await expect(page.getByRole("navigation", { name: "Library" }).getByRole("link", { name: "Feed" })).toHaveCount(0);
+  await page.getByRole("navigation", { name: "Dashboard views" }).getByRole("link", { name: "Feed" }).click();
+  await expect(page).toHaveURL(/\/dashboard\/feed/);
+  await expect(page.getByPlaceholder("Search published items")).toBeVisible();
+  await page.getByLabel("Account menu").click();
+  await page.getByRole("link", { name: "My profile" }).click();
+  await expect(page.getByText("This is your profile as others see it.")).toBeVisible();
+
   // Server-side validation keeps what was typed.
   await page.goto("/bookmarks/new");
   await page.getByLabel("Title").fill("Go blog");

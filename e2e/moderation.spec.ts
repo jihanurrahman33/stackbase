@@ -52,6 +52,7 @@ test("a reader reports an item and a moderator takes it down", async ({ browser 
   await register(moderator, "Moderator Test", moderatorEmail);
   execFileSync("go", ["run", "./cmd/role", "-email", moderatorEmail, "-role", "moderator"], { stdio: "inherit" });
   await moderator.reload();
+  await moderator.getByLabel("Account menu").click();
   await moderator.getByRole("link", { name: "Moderation" }).click();
   const entry = moderator.getByRole("listitem").filter({ has: moderator.getByRole("heading", { name: title }) });
   await entry.getByRole("button", { name: "Take down" }).click();
