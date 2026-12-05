@@ -2,5 +2,5 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
   "regions": ["iad1"],
-  "buildCommand": "go version && go mod download && pnpm build"
+  "buildCommand": "go mod download && go run ./cmd/migrate && pnpm build"
 }
