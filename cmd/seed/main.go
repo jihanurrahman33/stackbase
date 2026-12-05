@@ -1,6 +1,7 @@
-// Command seed fills an existing, empty library with sample content.
+// Command seed adds sample content.
 //
-//	DATABASE_URL=… go run ./cmd/seed -email you@example.com
+//	DATABASE_URL=… go run ./cmd/seed -email you@example.com   # fill an empty library
+//	DATABASE_URL=… go run ./cmd/seed -community              # sample public accounts
 package main
 
 import (
@@ -22,10 +23,11 @@ import (
 
 func main() {
 	email := flag.String("email", "", "address of the account to fill")
+	samples := flag.Bool("community", false, "create labelled sample accounts with public content")
 	flag.Parse()
 
-	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
-	err := run(ctx, domain.NormalizeEmail(*email))
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
+	err := run(ctx, domain.NormalizeEmail(*email), *samples)
 	cancel()
 	if err != nil {
 		slog.Error("seed failed", "error", err)
@@ -33,9 +35,9 @@ func main() {
 	}
 }
 
-func run(ctx context.Context, email string) error {
-	if email == "" {
-		return errors.New("pass -email")
+func run(ctx context.Context, email string, samples bool) error {
+	if email == "" && !samples {
+		return errors.New("pass -email or -community")
 	}
 	pool, err := database.Pool(ctx)
 	if err != nil {
@@ -44,6 +46,9 @@ func run(ctx context.Context, email string) error {
 	defer pool.Close()
 
 	api := app.Wire(pool)
+	if samples {
+		return seedCommunity(ctx, api)
+	}
 	user, err := api.Auth.Users.ByEmail(ctx, email)
 	if err != nil {
 		return fmt.Errorf("find account: %w", err)
