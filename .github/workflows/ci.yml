@@ -40,8 +40,19 @@ jobs:
         run: go test -race ./internal/... ./cmd/... ./db/...
 
   web:
-    name: Web
+    name: Web and end-to-end
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: stackbase_e2e
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/stackbase_e2e?sslmode=disable
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -57,3 +68,6 @@ jobs:
       - run: go mod download
       - run: pnpm build
       - run: pnpm typecheck
+      - run: go run ./cmd/migrate
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:e2e
