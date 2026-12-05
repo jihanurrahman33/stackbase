@@ -1,22 +1,22 @@
-import { Folder } from "lucide-react";
 import Link from "next/link";
 import type { Collection } from "@/lib/api/types";
 import { plural } from "@/lib/format";
 
-export function CollectionGrid({ collections }: { collections: Collection[] }) {
+/** A table of contents: names first, sizes aligned on the right. */
+export function CollectionList({ collections }: { collections: Collection[] }) {
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="border-ink border-t-2">
       {collections.map((collection) => (
-        // The offset shadow reads as a folder with a sheet behind it.
-        <li key={collection.id} className="border-line bg-surface hover:border-accent relative rounded-lg border p-4 shadow-[4px_4px_0_var(--line)]">
-          <Folder className="text-pine size-5" aria-hidden />
-          <h3 className="mt-3 truncate text-lg font-semibold">
-            <Link href={`/collections/${collection.id}`} className="after:absolute after:inset-0">
-              {collection.name}
-            </Link>
-          </h3>
-          <p className="text-muted line-clamp-2 min-h-10 text-sm">{collection.description}</p>
-          <p className="text-muted mt-2 font-mono text-xs">{plural(collection.itemCount, "item")}</p>
+        <li key={collection.id} className="group border-line relative flex items-baseline justify-between gap-4 border-b py-4">
+          <div className="min-w-0">
+            <h3 className="text-lg leading-snug font-bold break-words">
+              <Link href={`/collections/${collection.id}`} className="after:absolute after:inset-0 group-hover:underline group-hover:underline-offset-4">
+                {collection.name}
+              </Link>
+            </h3>
+            {collection.description && <p className="text-muted mt-0.5 line-clamp-2 text-sm">{collection.description}</p>}
+          </div>
+          <span className="text-muted shrink-0 text-sm tabular-nums">{plural(collection.itemCount, "item")}</span>
         </li>
       ))}
     </ul>

@@ -5,6 +5,8 @@ export type KindMeta = {
   kind: Kind;
   slug: "snippets" | "bookmarks" | "notes";
   singular: string;
+  /** Singular, capitalised, for naming one entry. */
+  label: string;
   plural: string;
   description: string;
   emptyHint: string;
@@ -18,6 +20,7 @@ export const KINDS: Record<Kind, KindMeta> = {
     kind: "snippet",
     slug: "snippets",
     singular: "snippet",
+    label: "Snippet",
     plural: "Snippets",
     description: "Code you want to reuse without rewriting it.",
     emptyHint: "Save the helper you keep copying out of an old project.",
@@ -28,6 +31,7 @@ export const KINDS: Record<Kind, KindMeta> = {
     kind: "bookmark",
     slug: "bookmarks",
     singular: "bookmark",
+    label: "Bookmark",
     plural: "Bookmarks",
     description: "Docs, repositories, articles and tools worth returning to.",
     emptyHint: "Add the documentation page you search for every other week.",
@@ -38,11 +42,12 @@ export const KINDS: Record<Kind, KindMeta> = {
     kind: "note",
     slug: "notes",
     singular: "note",
+    label: "Note",
     plural: "Notes",
     description: "Debugging stories, decisions and ideas, written in Markdown.",
     emptyHint: "Write down how you fixed that last stubborn bug.",
     Icon: NotebookPen,
-    tone: "text-ochre",
+    tone: "text-plum",
   },
 };
 

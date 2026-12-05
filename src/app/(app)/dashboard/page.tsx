@@ -2,30 +2,37 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AsyncSection } from "@/components/ui/async-section";
 import { buttonClass } from "@/components/ui/button";
-import { CardGridSkeleton, ListSkeleton } from "@/components/ui/shimmer";
-import { EmptyState, PageHeader } from "@/components/ui/surface";
-import { CollectionGrid } from "@/features/collections/collection-grid";
+import { ListSkeleton, Shimmer } from "@/components/ui/shimmer";
+import { PageHeader } from "@/components/ui/surface";
+import { CollectionList } from "@/features/collections/collection-grid";
+import { Composition } from "@/features/dashboard/composition";
 import { ResourceRows } from "@/features/resources/components/resource-row";
-import { ALL_KINDS } from "@/features/resources/kinds";
+import { ALL_KINDS, KINDS, resourceHref } from "@/features/resources/kinds";
 import { getDashboard } from "@/lib/api/queries";
-import type { Dashboard } from "@/lib/api/types";
+import { cn } from "@/lib/cn";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
-async function Totals() {
-  const { counts } = await getDashboard();
-  const tiles = [
-    ...ALL_KINDS.map((meta) => ({ label: meta.plural, href: `/${meta.slug}`, value: counts[meta.slug] })),
-    { label: "Favorites", href: "/favorites", value: counts.favorites },
-    { label: "Collections", href: "/collections", value: counts.collections },
-  ];
+async function Contents() {
+  return <Composition counts={(await getDashboard()).counts} />;
+}
+
+const lists = [
+  { key: "accessed", title: "Recently opened", empty: "Items you open will show up here." },
+  { key: "recent", title: "Recently added", empty: "Nothing saved yet." },
+] as const;
+
+/** Favorites sit in the margin as a short list of names. */
+async function Favorites() {
+  const { favorites } = await getDashboard();
+  if (!favorites.length) return <p className="text-muted">Star the things you reach for often.</p>;
   return (
-    <ul className="border-line bg-line grid grid-cols-2 gap-px overflow-hidden rounded-lg border sm:grid-cols-5">
-      {tiles.map(({ label, href, value }) => (
-        <li key={label} className="bg-surface last:max-sm:col-span-2">
-          <Link href={href} className="hover:bg-sunken block p-4">
-            <span className="font-display block text-3xl font-semibold">{value}</span>
-            <span className="text-muted text-sm">{label}</span>
+    <ul className="border-ink border-t-2">
+      {favorites.map((resource) => (
+        <li key={resource.id} className="border-line border-b">
+          <Link href={resourceHref(resource)} className="block py-3 underline-offset-4 hover:underline">
+            <span className="block font-semibold">{resource.title}</span>
+            <span className={cn("text-sm font-medium", KINDS[resource.kind].tone)}>{KINDS[resource.kind].label}</span>
           </Link>
         </li>
       ))}
@@ -33,38 +40,29 @@ async function Totals() {
   );
 }
 
-const lists: Array<{ key: "recent" | "accessed" | "favorites"; title: string; empty: string }> = [
-  { key: "recent", title: "Recently added", empty: "Nothing saved yet." },
-  { key: "accessed", title: "Recently opened", empty: "Items you open will show up here." },
-  { key: "favorites", title: "Favorites", empty: "Star the things you reach for often." },
-];
-
 async function Lists() {
-  const dashboard: Dashboard = await getDashboard();
+  const dashboard = await getDashboard();
   return lists.map(({ key, title, empty }) => (
-    <section key={key} className="mt-10">
-      <h2 className="mb-3 text-xl font-semibold">{title}</h2>
-      {dashboard[key].length ? <ResourceRows items={dashboard[key]} /> : <p className="text-muted text-sm">{empty}</p>}
+    <section key={key}>
+      <h2 className="mb-3 text-xl font-bold">{title}</h2>
+      {dashboard[key].length ? <ResourceRows items={dashboard[key]} /> : <p className="text-muted">{empty}</p>}
     </section>
   ));
 }
 
-async function QuickCollections() {
+async function Collections() {
   const { collections } = await getDashboard();
-  return collections?.length ? (
-    <CollectionGrid collections={collections} />
-  ) : (
-    <EmptyState
-      title="No collections yet"
-      action={
-        <Link href="/collections" className={buttonClass({ variant: "secondary" })}>
+  if (!collections?.length) {
+    return (
+      <p className="text-muted">
+        Group related items around a topic.{" "}
+        <Link href="/collections" className="text-accent underline underline-offset-4">
           Create a collection
         </Link>
-      }
-    >
-      Group related snippets, links and notes around a topic.
-    </EmptyState>
-  );
+      </p>
+    );
+  }
+  return <CollectionList collections={collections} />;
 }
 
 export default function DashboardPage() {
@@ -72,25 +70,36 @@ export default function DashboardPage() {
     <>
       <PageHeader
         title="Your stack"
-        description="Everything you have collected, at a glance."
-        actions={ALL_KINDS.map(({ slug, singular, Icon }) => (
-          <Link key={slug} href={`/${slug}/new`} className={buttonClass({ variant: "secondary", size: "sm" })}>
-            <Icon className="size-4" aria-hidden /> New {singular}
+        actions={ALL_KINDS.map(({ slug, singular }, i) => (
+          <Link key={slug} href={`/${slug}/new`} className={buttonClass({ variant: i === 0 ? "primary" : "secondary", size: "sm" })}>
+            New {singular}
           </Link>
         ))}
       />
-      <AsyncSection fallback={<CardGridSkeleton cards={3} />} errorTitle="Totals did not load">
-        <Totals />
+      <AsyncSection fallback={<Shimmer className="h-12" />} errorTitle="Totals did not load">
+        <Contents />
       </AsyncSection>
-      <section className="mt-10">
-        <h2 className="mb-3 text-xl font-semibold">Collections</h2>
-        <AsyncSection fallback={<CardGridSkeleton cards={3} />} errorTitle="Collections did not load">
-          <QuickCollections />
-        </AsyncSection>
-      </section>
-      <AsyncSection fallback={<div className="mt-10"><ListSkeleton rows={4} /></div>} errorTitle="Recent activity did not load">
-        <Lists />
-      </AsyncSection>
+      <div className="mt-12 grid gap-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,3fr)]">
+        <div className="space-y-12">
+          <AsyncSection fallback={<ListSkeleton rows={4} />} errorTitle="Recent activity did not load">
+            <Lists />
+          </AsyncSection>
+        </div>
+        <aside className="space-y-12">
+          <section>
+            <h2 className="mb-3 text-xl font-bold">Collections</h2>
+            <AsyncSection fallback={<ListSkeleton rows={3} />} errorTitle="Collections did not load">
+              <Collections />
+            </AsyncSection>
+          </section>
+          <section>
+            <h2 className="mb-3 text-xl font-bold">Favorites</h2>
+            <AsyncSection fallback={<ListSkeleton rows={3} />} errorTitle="Favorites did not load">
+              <Favorites />
+            </AsyncSection>
+          </section>
+        </aside>
+      </div>
     </>
   );
 }

@@ -12,12 +12,16 @@
   --color-muted: var(--muted);
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
+  --color-brand: var(--brand);
+  --color-brand-deep: var(--brand-deep);
+  --color-mark: var(--mark);
+  --color-mark-ink: var(--mark-ink);
   --color-pine: var(--pine);
+  --color-plum: var(--plum);
   --color-ochre: var(--ochre);
   --color-danger: var(--danger);
-  --font-display: var(--font-bricolage), ui-sans-serif, sans-serif;
-  --font-sans: var(--font-plex-sans), ui-sans-serif, sans-serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+  --font-sans: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 }
 
 @layer base {
@@ -27,18 +31,30 @@
   h1,
   h2,
   h3 {
-    @apply font-display tracking-tight;
+    letter-spacing: -0.022em;
+    text-wrap: balance;
   }
   :focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
   ::selection {
-    background: color-mix(in srgb, var(--accent) 25%, transparent);
+    background: var(--mark);
+    color: var(--mark-ink);
+  }
+  mark {
+    background: var(--mark);
+    color: var(--mark-ink);
+    border-radius: 2px;
   }
   button:not(:disabled) {
     cursor: pointer;
   }
+}
+
+/* Focus rings must stay visible on the cobalt surfaces. */
+.on-brand :focus-visible {
+  outline-color: var(--mark);
 }
 
 /* Loading placeholder with a moving highlight. */
@@ -57,12 +73,6 @@
   }
 }
 
-/* Ruled-paper backdrop used on the marketing and sign-in pages. */
-@utility ruled {
-  background-image: linear-gradient(var(--line) 1px, transparent 1px);
-  background-size: 100% 2rem;
-}
-
 /* Shiki emits both themes as variables; pick one per colour scheme. */
 .shiki,
 .shiki span {
@@ -74,10 +84,10 @@
 }
 
 .prose-note {
-  @apply max-w-[70ch] leading-7;
+  @apply max-w-[68ch] text-[1.0625rem] leading-8;
 }
 .prose-note :where(h1, h2, h3) {
-  @apply mt-6 mb-2 font-semibold;
+  @apply mt-8 mb-2 font-bold;
 }
 .prose-note h1 {
   @apply text-2xl;
@@ -86,7 +96,7 @@
   @apply text-xl;
 }
 .prose-note :where(p, ul, ol, blockquote, pre, table) {
-  @apply my-3;
+  @apply my-4;
 }
 .prose-note ul {
   @apply list-disc pl-6;
@@ -95,19 +105,19 @@
   @apply list-decimal pl-6;
 }
 .prose-note a {
-  @apply text-accent underline underline-offset-2;
+  @apply text-accent underline underline-offset-4;
 }
 .prose-note code {
-  @apply bg-sunken rounded px-1 py-0.5 font-mono text-[0.875em];
+  @apply bg-sunken rounded px-1 py-0.5 font-mono text-[0.85em];
 }
 .prose-note pre {
-  @apply bg-sunken border-line overflow-x-auto rounded-md border p-4;
+  @apply bg-sunken overflow-x-auto rounded-lg p-4 leading-6;
 }
 .prose-note pre code {
   @apply bg-transparent p-0;
 }
 .prose-note blockquote {
-  @apply border-accent text-muted border-l-2 pl-4;
+  @apply bg-sunken rounded-lg px-4 py-1;
 }
 .prose-note :where(th, td) {
   @apply border-line border px-3 py-1.5 text-left;

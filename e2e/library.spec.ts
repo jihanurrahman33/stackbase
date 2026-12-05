@@ -27,6 +27,13 @@ test("a developer builds, searches and organises a library", async ({ page }) =>
   await expect(page.getByRole("heading", { name: "Your stack" })).toBeVisible();
   await expect(page.getByText("Nothing saved yet.")).toBeVisible();
 
+  // Public pages recognise the session instead of asking to sign in again.
+  await page.goto("/");
+  await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Open your library" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Sign in" })).toHaveCount(0);
+  await page.goto("/login");
+  await expect(page).toHaveURL(/\/dashboard/);
+
   // Server-side validation keeps what was typed.
   await page.goto("/bookmarks/new");
   await page.getByLabel("Title").fill("Go blog");

@@ -1,37 +1,36 @@
 "use client";
 
-import { Bookmark, Code2, Folders, LayoutDashboard, NotebookPen, Settings, Star } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/cn";
 
 const sections = [
-  { href: "/dashboard", label: "Dashboard", Icon: LayoutDashboard },
-  { href: "/snippets", label: "Snippets", Icon: Code2 },
-  { href: "/bookmarks", label: "Bookmarks", Icon: Bookmark },
-  { href: "/notes", label: "Notes", Icon: NotebookPen },
-  { href: "/collections", label: "Collections", Icon: Folders },
-  { href: "/favorites", label: "Favorites", Icon: Star },
-  { href: "/settings", label: "Settings", Icon: Settings },
+  { href: "/dashboard", label: "Dashboard" },
+  { href: "/snippets", label: "Snippets" },
+  { href: "/bookmarks", label: "Bookmarks" },
+  { href: "/notes", label: "Notes" },
+  { href: "/collections", label: "Collections" },
+  { href: "/favorites", label: "Favorites" },
+  { href: "/settings", label: "Settings" },
 ] as const;
 
 export function NavList({ pathname }: { pathname: string }) {
   return (
-    <ul className="flex gap-1 overflow-x-auto md:flex-col">
-      {sections.map(({ href, label, Icon }) => {
+    <ul className="flex gap-1 overflow-x-auto">
+      {sections.map(({ href, label }) => {
         const active = pathname === href || pathname.startsWith(`${href}/`);
         return (
-          <li key={href}>
+          <li key={href} className="last:ml-auto">
             <Link
               href={href}
               prefetch="navigation"
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex items-center gap-2.5 rounded-md px-3 py-2 text-sm whitespace-nowrap",
-                active ? "bg-surface text-ink border-line border font-medium" : "text-muted hover:text-ink border border-transparent",
+                "block rounded-t-lg px-4 py-2.5 text-[0.9375rem] font-medium whitespace-nowrap focus-visible:-outline-offset-4",
+                // The current tab opens onto the page below it.
+                active ? "bg-paper text-ink" : "text-[#dfe3ff] hover:bg-brand-deep hover:text-white",
               )}
             >
-              <Icon className={cn("size-4", active && "text-accent")} aria-hidden />
               {label}
             </Link>
           </li>

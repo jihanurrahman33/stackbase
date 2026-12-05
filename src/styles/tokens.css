@@ -1,30 +1,43 @@
-/* Field-notebook palette: warm paper, graphite ink, one rust accent. */
+/*
+ * Cobalt carries the brand. Yellow is reserved for one meaning: "this matched".
+ * Each kind of resource keeps its own hue everywhere it appears.
+ */
 :root {
   color-scheme: light;
-  --paper: #f6f3ec;
-  --surface: #fffdf8;
-  --sunken: #ede8dc;
-  --line: #ddd6c6;
-  --ink: #1b1d1a;
-  --muted: #5f635a;
-  --accent: #ad3f17;
-  --accent-ink: #fffdf8;
-  --pine: #2f6b5e;
-  --ochre: #8a6410;
-  --danger: #a32222;
+  --paper: #ffffff;
+  --surface: #ffffff;
+  --sunken: #eef1f8;
+  --line: #d8ddec;
+  --ink: #101a3a;
+  --muted: #55607d;
+  --accent: #2438d8;
+  --accent-ink: #ffffff;
+  --brand: #2438d8;
+  --brand-deep: #1b2bab;
+  --mark: #ffd84d;
+  --mark-ink: #101a3a;
+  --pine: #0b6e69;
+  --plum: #8a2d6b;
+  --ochre: #946400;
+  --danger: #b3261e;
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --paper: #141613;
-  --surface: #1c1f1b;
-  --sunken: #101210;
-  --line: #31362e;
-  --ink: #e9e6dc;
-  --muted: #a3a89b;
-  --accent: #f07a47;
-  --accent-ink: #1a0d06;
-  --pine: #6fbfa9;
-  --ochre: #dcb25a;
-  --danger: #ff8a80;
+  --paper: #0d1330;
+  --surface: #141c42;
+  --sunken: #1a2350;
+  --line: #2b3668;
+  --ink: #e9ecfb;
+  --muted: #a6aed1;
+  --accent: #9aa8ff;
+  --accent-ink: #0d1330;
+  --brand: #1f2e9e;
+  --brand-deep: #172380;
+  --mark: #ffd84d;
+  --mark-ink: #101a3a;
+  --pine: #62d2c8;
+  --plum: #f09ad0;
+  --ochre: #ffd84d;
+  --danger: #ff9d95;
 }

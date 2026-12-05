@@ -19,7 +19,7 @@ export function Pagination({ page, pageSize, total, hrefFor }: Props) {
   return (
     <nav aria-label="Pagination" className="mt-6 flex items-center justify-between">
       {link(page - 1, "Previous")}
-      <span className="text-muted font-mono text-xs">
+      <span className="text-muted text-sm">
         page {page} of {pages}
       </span>
       {link(page + 1, "Next")}

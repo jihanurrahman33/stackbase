@@ -90,7 +90,7 @@ export function ResourceDetail({ resource }: { resource: Resource }) {
             <ul className="flex flex-wrap gap-1.5">
               {resource.tags.map((tag) => (
                 <li key={tag}>
-                  <Link href={`/${slug}?tag=${encodeURIComponent(tag)}`} className="border-line bg-surface hover:border-accent rounded border px-2 py-0.5 font-mono text-xs">
+                  <Link href={`/${slug}?tag=${encodeURIComponent(tag)}`} className="border-line bg-surface hover:border-accent rounded-md border px-2.5 py-1 text-sm">
                     #{tag}
                   </Link>
                 </li>
@@ -103,7 +103,7 @@ export function ResourceDetail({ resource }: { resource: Resource }) {
               <Memberships id={resource.id} />
             </AsyncSection>
           </section>
-          <dl className="text-muted space-y-1 font-mono text-xs">
+          <dl className="text-muted space-y-1 text-sm">
             <div>added {formatDate(resource.createdAt)}</div>
             <div>updated {formatDate(resource.updatedAt)}</div>
           </dl>

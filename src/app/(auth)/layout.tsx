@@ -3,15 +3,20 @@ import { ThemeToggle } from "@/components/layout/theme";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="ruled flex flex-1 flex-col">
-      <header className="flex items-center justify-between p-5">
+    <div className="grid flex-1 lg:grid-cols-[5fr_6fr]">
+      <aside className="on-brand bg-brand flex flex-col justify-between gap-6 p-6 text-white lg:p-12">
         <Logo />
-        <ThemeToggle />
-      </header>
-      <main className="border-line bg-surface m-auto w-[min(25rem,92vw)] rounded-lg border p-7 shadow-[6px_6px_0_var(--line)]">
-        {children}
-      </main>
-      <div className="h-16" />
+        <p className="hidden max-w-md text-5xl leading-[1.05] font-extrabold tracking-tight lg:block">
+          Everything useful you learn should have a place.
+        </p>
+        <p className="hidden text-[#dfe3ff] lg:block">Snippets, bookmarks and notes in one private library.</p>
+      </aside>
+      <div className="flex flex-col p-6">
+        <div className="self-end">
+          <ThemeToggle />
+        </div>
+        <main className="m-auto w-full max-w-sm py-10">{children}</main>
+      </div>
     </div>
   );
 }
