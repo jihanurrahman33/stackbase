@@ -56,11 +56,11 @@ export function CommandPalette() {
       <button
         type="button"
         onClick={() => dialog.current?.showModal()}
-        className="border-line bg-surface text-muted hover:border-ink/40 flex h-9 w-full max-w-sm items-center gap-2 rounded-md border px-3 text-sm"
+        className="flex h-11 w-full items-center gap-3 rounded-lg bg-white px-4 text-[#55607d]"
       >
         <Search className="size-4" aria-hidden />
         <span className="flex-1 text-left">Search your library</span>
-        <kbd className="border-line hidden rounded border px-1.5 font-mono text-xs sm:inline">⌘K</kbd>
+        <kbd className="hidden rounded bg-[#eef1f8] px-2 py-0.5 text-xs sm:inline">⌘K</kbd>
       </button>
       <dialog
         ref={dialog}

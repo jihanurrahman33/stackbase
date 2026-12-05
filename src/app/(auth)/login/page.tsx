@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AuthForm } from "@/features/auth/auth-form";
+import { RedirectSignedIn } from "@/features/auth/by-session";
 
 export const metadata: Metadata = { title: "Sign in" };
 
@@ -14,7 +15,8 @@ async function Notice({ searchParams }: Pick<PageProps<"/login">, "searchParams"
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
     <>
-      <h1 className="mb-5 text-2xl font-semibold">Welcome back</h1>
+      <RedirectSignedIn searchParams={searchParams} />
+      <h1 className="mb-5 text-2xl font-bold">Sign in</h1>
       <Suspense>
         <Notice searchParams={searchParams} />
       </Suspense>

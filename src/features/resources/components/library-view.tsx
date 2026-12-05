@@ -87,10 +87,11 @@ async function Results({ path, searchParams, fixed, empty }: Props) {
 
   return (
     <>
-      <p className="text-muted mb-2 font-mono text-xs">
+      <p className="text-muted mb-3 text-sm">
         {plural(page.total, fixed?.kind ? KINDS[fixed.kind].singular : "item")}
+        {filter.q && ` matching “${filter.q}”`}
       </p>
-      <ResourceRows items={page.items} morph />
+      <ResourceRows items={page.items} term={filter.q} morph />
       <Pagination page={page.page} pageSize={page.pageSize} total={page.total} hrefFor={(n) => pageHref(path, params, n)} />
     </>
   );

@@ -18,7 +18,7 @@ export async function CodeBlock({ code, language }: { code: string; language: st
   return (
     <figure className="border-line bg-surface overflow-hidden rounded-lg border">
       <figcaption className="border-line flex items-center justify-between border-b px-4 py-2">
-        <span className="text-muted font-mono text-xs">{language}</span>
+        <span className="text-muted text-sm">{language}</span>
         <CopyButton value={code} />
       </figcaption>
       {/* Shiki escapes the source; its output is safe markup. */}

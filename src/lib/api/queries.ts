@@ -1,6 +1,7 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { notFound, redirect } from "next/navigation";
+import { getSessionToken } from "@/lib/session";
 import { api, ApiError } from "./client";
 import { LIBRARY_TAG } from "./tags";
 import type { Collection, Dashboard, Facets, Kind, Page, Resource, User } from "./types";
@@ -56,6 +57,13 @@ export function toSearchParams(filter: ResourceFilter): string {
 }
 
 export const getUser = () => query<User>("/me");
+
+/** The signed-in user on public pages, where being signed out is not an error. */
+export async function getOptionalUser(): Promise<User | null> {
+  if (!(await getSessionToken())) return null;
+  const result = await read<User>("/me");
+  return result.ok ? result.data : null;
+}
 export const getDashboard = () => query<Dashboard>("/dashboard");
 export const getResources = (filter: ResourceFilter) => query<Page<Resource>>(`/resources?${toSearchParams(filter)}`);
 export const getResource = (id: string) => query<Resource>(`/resources/${encodeURIComponent(id)}`);

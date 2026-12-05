@@ -45,7 +45,7 @@ function Query({ defaultValue, placeholder }: { defaultValue?: string; placehold
         defaultValue={defaultValue}
         placeholder={placeholder}
         aria-label={placeholder}
-        className={cn(controlClass, "h-10 pl-9")}
+        className={cn(controlClass, "h-10 w-full pl-9")}
       />
     </div>
   );
@@ -55,7 +55,7 @@ type SelectProps = { name: string; label: string; defaultValue?: string; options
 
 function Select({ name, label, defaultValue, options }: SelectProps) {
   return (
-    <select name={name} key={defaultValue} defaultValue={defaultValue} aria-label={label} className={cn(controlClass, "h-10 w-auto")}>
+    <select name={name} key={defaultValue} defaultValue={defaultValue} aria-label={label} className={cn(controlClass, "h-10 max-sm:flex-1")}>
       {options.map((option) => (
         <option key={option.value} value={option.value}>
           {option.label}

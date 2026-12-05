@@ -1,63 +1,80 @@
 import Link from "next/link";
 import { ViewTransition } from "react";
+import { Highlight } from "@/components/ui/highlight";
 import type { Resource } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
 import { formatDate, hostOf } from "@/lib/format";
+import { previewOf } from "../preview";
 import { KINDS, resourceHref } from "../kinds";
 import { FavoriteButton } from "./favorite-button";
 
-/** The one-line context shown under a title, chosen by kind. */
-function context(resource: Resource): string {
+/** Where it lives: the language, the site or the category. */
+function origin(resource: Resource): string {
   switch (resource.kind) {
     case "snippet":
       return resource.details.language;
     case "bookmark":
-      return [hostOf(resource.details.url), resource.details.category].filter(Boolean).join(" · ");
+      return hostOf(resource.details.url);
     case "note":
-      return resource.details.category || "note";
+      return resource.details.category;
   }
 }
 
-/**
- * `morph` links a row's title to the detail heading. A view-transition name must
- * be unique on a page, so enable it only where each resource appears once.
- */
-export function ResourceRow({ resource, morph }: { resource: Resource; morph: boolean }) {
-  const { Icon, tone } = KINDS[resource.kind];
+type Props = {
+  resource: Resource;
+  /** Search term to mark in the title and preview. */
+  term?: string;
+  /**
+   * Links the title to the detail heading. A view-transition name must be unique
+   * on a page, so enable it only where each resource appears once.
+   */
+  morph?: boolean;
+};
+
+export function ResourceRow({ resource, term = "", morph }: Props) {
+  const { label, tone } = KINDS[resource.kind];
+  const preview = previewOf(resource, term);
+  const place = origin(resource);
   const title = (
-    <h3 className="truncate font-sans text-base font-medium">
+    <h3 className="truncate text-lg font-semibold">
       {/* The stretched link makes the whole row clickable. */}
-      <Link href={resourceHref(resource)} className="after:absolute after:inset-0">
-        {resource.title}
+      <Link href={resourceHref(resource)} className="after:absolute after:inset-0 group-hover:underline group-hover:underline-offset-4">
+        <Highlight text={resource.title} term={term} />
       </Link>
     </h3>
   );
   return (
-    <li className="group hover:bg-sunken/60 relative flex items-start gap-3 p-4">
-      <Icon className={cn("mt-1 size-4 shrink-0", tone)} aria-label={resource.kind} />
-      <div className="min-w-0 flex-1">
+    <li className="group border-line relative grid grid-cols-[1fr_auto] gap-x-3 border-b py-4 sm:grid-cols-[8rem_1fr_auto]">
+      <div className="col-span-2 mb-1 text-sm sm:col-span-1 sm:mb-0 sm:pt-1">
+        <span className={cn("font-bold", tone)}>{label}</span>
+        <span className="text-muted ml-2 break-all sm:ml-0 sm:block">{place}</span>
+      </div>
+      <div className="min-w-0">
         {morph ? <ViewTransition name={`resource-${resource.id}`}>{title}</ViewTransition> : title}
-        {resource.description && <p className="text-muted truncate text-sm">{resource.description}</p>}
-        <p className="text-muted mt-1 flex flex-wrap gap-x-3 font-mono text-xs">
-          <span>{context(resource)}</span>
+        {preview && (
+          <p className={cn("text-muted mt-0.5 truncate", resource.kind === "note" ? "text-[0.9375rem]" : "font-mono text-[0.8125rem]")}>
+            <Highlight text={preview} term={term} />
+          </p>
+        )}
+        <p className="text-muted mt-1.5 flex flex-wrap gap-x-3 text-sm">
           <time dateTime={resource.updatedAt}>{formatDate(resource.updatedAt)}</time>
-          {resource.tags.slice(0, 4).map((tag) => (
+          {resource.tags.slice(0, 5).map((tag) => (
             <span key={tag}>#{tag}</span>
           ))}
         </p>
       </div>
-      <div className="relative z-10">
+      <div className="relative z-10 self-start">
         <FavoriteButton id={resource.id} favorite={resource.favorite} title={resource.title} />
       </div>
     </li>
   );
 }
 
-export function ResourceRows({ items, morph = false }: { items: Resource[]; morph?: boolean }) {
+export function ResourceRows({ items, term, morph }: { items: Resource[] } & Pick<Props, "term" | "morph">) {
   return (
-    <ul className="border-line bg-surface divide-line divide-y overflow-hidden rounded-lg border">
+    <ul className="border-ink border-t-2">
       {items.map((resource) => (
-        <ResourceRow key={resource.id} resource={resource} morph={morph} />
+        <ResourceRow key={resource.id} resource={resource} term={term} morph={morph} />
       ))}
     </ul>
   );
