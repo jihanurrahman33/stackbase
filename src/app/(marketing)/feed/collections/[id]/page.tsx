@@ -11,7 +11,10 @@ import { ForkCredit } from "@/features/sharing/fork-credit";
 import { getPublicCollection } from "@/lib/api/queries";
 import { plural } from "@/lib/format";
 
-export const metadata: Metadata = { title: "Shared collection" };
+export async function generateMetadata({ params }: PageProps<"/feed/collections/[id]">): Promise<Metadata> {
+  const { name, description } = await getPublicCollection((await params).id);
+  return { title: name, description: description || undefined };
+}
 
 async function Shared({ params, searchParams }: PageProps<"/feed/collections/[id]">) {
   const collection = await getPublicCollection((await params).id);

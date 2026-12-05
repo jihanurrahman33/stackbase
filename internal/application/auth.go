@@ -77,7 +77,7 @@ func (a *Auth) Login(ctx context.Context, email, password string) (*Session, err
 	if err := a.throttle(ctx, "login:"+email, 10, 15*time.Minute); err != nil {
 		return nil, err
 	}
-	rejected := &domain.Error{Code: domain.CodeUnauthorized, Message: "Email or password is incorrect."}
+	rejected := &domain.Error{Code: domain.CodeBadCredentials, Message: "Email or password is incorrect."}
 	if len(password) > 512 {
 		return nil, rejected
 	}

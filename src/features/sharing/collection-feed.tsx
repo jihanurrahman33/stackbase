@@ -53,6 +53,7 @@ async function Results({ searchParams }: Props) {
   }
   return (
     <>
+      <h2 className="sr-only">Results</h2>
       <p className="text-muted mb-3 text-sm">{plural(page.total, "shared collection")}</p>
       <CollectionList collections={page.items} shared />
       <Pagination page={page.page} pageSize={page.pageSize} total={page.total} hrefFor={(n) => pageHref(path, params, n)} />

@@ -9,7 +9,10 @@ import { FeedView } from "@/features/sharing/feed-view";
 import { getOptionalUser, getProfile, getPublicCollections } from "@/lib/api/queries";
 import { formatDate, plural } from "@/lib/format";
 
-export const metadata: Metadata = { title: "Developer" };
+export async function generateMetadata({ params }: PageProps<"/u/[username]">): Promise<Metadata> {
+  const { name, username } = await getProfile((await params).username);
+  return { title: `${name} (@${username})` };
+}
 
 /** Tells people looking at their own profile what others can and cannot see. */
 async function OwnerNotice({ username }: { username: string }) {

@@ -87,6 +87,7 @@ async function Results({ path, searchParams, fixed, empty }: Props) {
 
   return (
     <>
+      <h2 className="sr-only">Results</h2>
       <p className="text-muted mb-3 text-sm">
         {plural(page.total, fixed?.kind ? KINDS[fixed.kind].singular : "item")}
         {filter.q && ` matching “${filter.q}”`}

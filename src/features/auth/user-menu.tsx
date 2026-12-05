@@ -31,12 +31,15 @@ export function UserMenu({ name, username, moderator }: Props) {
   return (
     <details ref={menu} className="relative">
       <summary
-        aria-label="Account menu"
+        aria-label={`${name}, account menu`}
         className="hover:bg-brand-deep flex h-10 cursor-pointer list-none items-center gap-2 rounded-md px-2 text-sm font-semibold [&::-webkit-details-marker]:hidden"
       >
-        <span aria-hidden className="grid size-8 place-items-center rounded-full bg-white text-[#101a3a] uppercase">
-          {name.charAt(0)}
-        </span>
+        {/* The initial is drawn by CSS, so it is not read as part of the label. */}
+        <span
+          aria-hidden
+          data-initial={name.charAt(0)}
+          className="grid size-8 place-items-center rounded-full bg-white text-[#101a3a] uppercase before:content-[attr(data-initial)]"
+        />
         <span className="hidden max-w-36 truncate sm:block">{name}</span>
         <ChevronDown className="size-4" aria-hidden />
       </summary>

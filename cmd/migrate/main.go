@@ -34,6 +34,10 @@ func run(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	slog.Info("database is up to date", "applied", applied)
+	pruned, err := migrate.Prune(ctx, pool)
+	if err != nil {
+		return err
+	}
+	slog.Info("database is up to date", "applied", applied, "expiredRowsRemoved", pruned)
 	return nil
 }

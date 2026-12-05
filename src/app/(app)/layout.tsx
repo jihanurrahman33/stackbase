@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { AppNav, NavList } from "@/components/layout/app-nav";
 import { Logo } from "@/components/layout/logo";
@@ -5,10 +6,21 @@ import { ThemeToggle } from "@/components/layout/theme";
 import { SectionBoundary } from "@/components/ui/error-panel";
 import { UserMenu } from "@/features/auth/user-menu";
 import { CommandPalette } from "@/features/search/command-palette";
-import { getUser } from "@/lib/api/queries";
+import { getOptionalUser } from "@/lib/api/queries";
 
+/**
+ * Does not redirect: pages that need a session enforce it themselves, so a
+ * mistyped address shows "not found" instead of claiming a session ended.
+ */
 async function Account() {
-  const user = await getUser();
+  const user = await getOptionalUser();
+  if (!user) {
+    return (
+      <Link href="/login" className="text-sm font-semibold underline underline-offset-4">
+        Sign in
+      </Link>
+    );
+  }
   return <UserMenu name={user.name} username={user.username} moderator={user.role === "moderator"} />;
 }
 
